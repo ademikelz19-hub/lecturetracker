@@ -1,297 +1,460 @@
 // ==============================================================================
 // ACADEMIC COUNTDOWN TRACKER - JAVASCRIPT APPLICATION SCRIPT
-// Plain, beginner-friendly vanilla JavaScript designed for undergraduate defense
-// Every single line has an explanatory comment describing what it does and why.
+// Plain, beginner-friendly vanilla JavaScript designed for undergraduate defense.
+// Every single line has a clear comment explaining what it does and why.
 // ==============================================================================
 
-// Global Array: Holds all the academic countdown items in memory
+// Global Array: Stores all academic countdown item objects in memory
 var academicItems = [];
 
-// DOM Element: Reference to the form element where new events are submitted
+// Global Timer Variable: Holds the timeout ID for auto-hiding toast messages
+var toastTimeoutId = null;
+
+// DOM Element: Reference to the form used to add new academic events
 var trackerForm = document.getElementById("trackerForm");
 
-// DOM Element: Reference to the Category dropdown select field in the form
+// DOM Element: Reference to the category select dropdown in the add form
 var categoryInput = document.getElementById("categoryInput");
 
-// DOM Element: Reference to the Course Code / Title text input field
+// DOM Element: Reference to the course code / event title input box
 var titleInput = document.getElementById("titleInput");
 
-// DOM Element: Reference to the Venue / Notes text input field
+// DOM Element: Reference to the optional venue / submission portal input box
 var venueInput = document.getElementById("venueInput");
 
-// DOM Element: Reference to the Date picker input field
+// DOM Element: Reference to the date picker input field
 var dateInput = document.getElementById("dateInput");
 
-// DOM Element: Reference to the Time picker input field
+// DOM Element: Reference to the time picker input field
 var timeInput = document.getElementById("timeInput");
 
-// DOM Element: Reference to the error message box that shows validation errors
+// DOM Element: Reference to the red error banner inside the form
 var formErrorMessage = document.getElementById("formErrorMessage");
 
-// DOM Element: Reference to the Category filter dropdown select control
+// DOM Element: Reference to the green toast notification banner at the top
+var toastBanner = document.getElementById("toastBanner");
+
+// DOM Element: Reference to the search box for filtering by course or title
+var searchInput = document.getElementById("searchInput");
+
+// DOM Element: Reference to the category filter dropdown
 var categoryFilter = document.getElementById("categoryFilter");
 
-// DOM Element: Reference to the Status filter dropdown select control
+// DOM Element: Reference to the status filter dropdown
 var statusFilter = document.getElementById("statusFilter");
 
-// DOM Element: Reference to the button that plays a preview audio alert chime
+// DOM Element: Reference to the button that tests the browser audio chime
 var testSoundBtn = document.getElementById("testSoundBtn");
 
-// DOM Element: Reference to the Clear All button that resets all data
+// DOM Element: Reference to the button that clears all saved items
 var clearAllBtn = document.getElementById("clearAllBtn");
 
-// DOM Element: Reference to the text element displaying total matching items count
+// DOM Element: Reference to the text showing how many items are currently visible
 var counterSummary = document.getElementById("counterSummary");
 
-// DOM Element: Reference to the container where countdown cards are rendered
+// DOM Element: Reference to the container where countdown cards are injected
 var countdownList = document.getElementById("countdownList");
 
-// Constant: The key name used to store and retrieve data from browser localStorage
+// DOM Element: Reference to the Total Items stat counter at the top
+var statTotal = document.getElementById("statTotal");
+
+// DOM Element: Reference to the Upcoming stat counter at the top
+var statUpcoming = document.getElementById("statUpcoming");
+
+// DOM Element: Reference to the Starting Soon stat counter at the top
+var statSoon = document.getElementById("statSoon");
+
+// DOM Element: Reference to the Passed stat counter at the top
+var statPassed = document.getElementById("statPassed");
+
+// Constant: Key name used to save and read items from browser localStorage
 var STORAGE_KEY = "academic_countdown_tracker_data";
 
 // ==============================================================================
+// FUNCTION: showToastMessage
+// WHAT IT DOES: Displays a temporary friendly banner message to the user
+// WHY IT IS NEEDED: Gives clear feedback without interrupting with popup alerts
+// ==============================================================================
+function showToastMessage(messageText) {
+    // Sets the text content of the toast banner
+    toastBanner.textContent = messageText;
+    // Makes the toast banner visible on screen
+    toastBanner.style.display = "block";
+    // Clears any existing hide timer so rapid clicks reset the 4-second countdown
+    if (toastTimeoutId !== null) {
+        clearTimeout(toastTimeoutId);
+    }
+    // Automatically hides the toast banner after 4000 milliseconds (4 seconds)
+    toastTimeoutId = setTimeout(function() {
+        toastBanner.style.display = "none";
+    }, 4000);
+}
+
+// ==============================================================================
+// FUNCTION: escapeHtml
+// WHAT IT DOES: Converts special HTML characters into safe text entities
+// WHY IT IS NEEDED: Prevents user-typed symbols like '<' or '&' from breaking cards
+// ==============================================================================
+function escapeHtml(text) {
+    // Returns empty string if input is missing
+    if (!text) {
+        return "";
+    }
+    // Replaces ampersands, angle brackets, and quotes with safe HTML entities
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+// ==============================================================================
 // FUNCTION: playNotificationSound
-// WHAT IT DOES: Plays a pleasant chime sound using the browser's built-in Web Audio API
-// WHY IT IS NEEDED: Alerts students with audio when an academic countdown reaches zero
+// WHAT IT DOES: Plays a two-tone bell chime using the browser's Web Audio API
+// WHY IT IS NEEDED: Alerts students audibly when an active countdown hits zero
 // ==============================================================================
 function playNotificationSound() {
     try {
-        // Checks if AudioContext is supported by this browser
+        // Gets the standard or webkit-prefixed AudioContext constructor
         var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        // If the browser does not support Web Audio, exit safely
+        // Exits safely if the browser does not support Web Audio
         if (!AudioContextClass) {
             return;
         }
-        // Creates a new AudioContext instance to generate synthesized sound
+        // Creates an audio context to generate sound waves
         var audioContext = new AudioContextClass();
 
-        // Note 1: First chime tone frequency in Hertz (A5 = 880Hz)
+        // First chime tone (A5 note at 880 Hz)
         var oscillator1 = audioContext.createOscillator();
-        // Creates a gain node to control sound volume and prevent ear clipping
+        // Volume controller for the first tone
         var gainNode1 = audioContext.createGain();
-        // Uses a smooth sine wave for a pleasant, clean bell chime sound
+        // Sets smooth sine wave shape
         oscillator1.type = "sine";
-        // Sets pitch of first note to 880 Hertz
+        // Sets pitch to 880 Hz
         oscillator1.frequency.setValueAtTime(880, audioContext.currentTime);
-        // Sets comfortable gentle volume (20% maximum)
+        // Starts at gentle 20% volume
         gainNode1.gain.setValueAtTime(0.2, audioContext.currentTime);
-        // Gradually fades out note volume over 0.4 seconds
+        // Fades volume down smoothly over 0.4 seconds
         gainNode1.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
-        // Connects oscillator to gain node
+        // Connects tone generator to volume controller
         oscillator1.connect(gainNode1);
-        // Connects gain node to speaker output destination
+        // Connects volume controller to device speakers
         gainNode1.connect(audioContext.destination);
-        // Starts playing the first chime tone immediately
+        // Starts playing the first tone right now
         oscillator1.start(audioContext.currentTime);
-        // Stops first tone after 0.4 seconds
+        // Stops the first tone after 0.4 seconds
         oscillator1.stop(audioContext.currentTime + 0.4);
 
-        // Note 2: Higher second chime tone frequency (C#6 = 1108.73Hz) playing shortly after
+        // Second chime tone (C#6 note at 1108.73 Hz) played slightly after the first
         var oscillator2 = audioContext.createOscillator();
-        // Creates second gain node for volume envelope of second tone
+        // Volume controller for the second tone
         var gainNode2 = audioContext.createGain();
-        // Uses sine wave for musical harmony
+        // Sets smooth sine wave shape
         oscillator2.type = "sine";
-        // Sets pitch of higher second note
+        // Sets pitch to 1108.73 Hz starting 0.15 seconds later
         oscillator2.frequency.setValueAtTime(1108.73, audioContext.currentTime + 0.15);
-        // Sets volume for second tone
+        // Sets volume to 25% for the second chime note
         gainNode2.gain.setValueAtTime(0.25, audioContext.currentTime + 0.15);
-        // Gradually fades out higher note over 0.6 seconds
+        // Fades volume down smoothly by 0.75 seconds
         gainNode2.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.75);
-        // Connects oscillator 2 to gain node 2
+        // Connects second tone generator to its volume controller
         oscillator2.connect(gainNode2);
-        // Connects gain node 2 to speaker output
+        // Connects second volume controller to device speakers
         gainNode2.connect(audioContext.destination);
-        // Starts second tone slightly delayed for a pleasant two-tone chime
+        // Starts second tone 0.15 seconds after the first
         oscillator2.start(audioContext.currentTime + 0.15);
-        // Stops second tone after 0.75 seconds
+        // Stops second tone at 0.75 seconds
         oscillator2.stop(audioContext.currentTime + 0.75);
     } catch (error) {
-        // Silently catch any audio permissions block without crashing app
-        console.log("Audio notification error: ", error);
+        // Logs error to console without crashing the app if audio is blocked
+        console.log("Audio notification error:", error);
     }
 }
 
 // ==============================================================================
+// FUNCTION: formatICSDate
+// WHAT IT DOES: Formats a JavaScript Date object into UTC iCalendar format (YYYYMMDDTHHMMSSZ)
+// WHY IT IS NEEDED: Phone Calendar apps require this exact timestamp format in .ics files
+// ==============================================================================
+function formatICSDate(dateObj) {
+    // Gets 4-digit UTC year
+    var year = dateObj.getUTCFullYear();
+    // Gets UTC month (0-11, so we add 1) and pads to 2 digits
+    var month = formatTwoDigits(dateObj.getUTCMonth() + 1);
+    // Gets UTC day of month and pads to 2 digits
+    var day = formatTwoDigits(dateObj.getUTCDate());
+    // Gets UTC hours and pads to 2 digits
+    var hours = formatTwoDigits(dateObj.getUTCHours());
+    // Gets UTC minutes and pads to 2 digits
+    var minutes = formatTwoDigits(dateObj.getUTCMinutes());
+    // Gets UTC seconds and pads to 2 digits
+    var seconds = formatTwoDigits(dateObj.getUTCSeconds());
+    // Combines all parts into standard iCalendar UTC string
+    return "" + year + month + day + "T" + hours + minutes + seconds + "Z";
+}
+
+// ==============================================================================
+// FUNCTION: downloadPhoneAlarmICS
+// WHAT IT DOES: Builds an .ics calendar file with built-in phone alarms (VALARM)
+// WHY IT IS NEEDED: Lets students add the event to their phone's native Calendar alarm
+// ==============================================================================
+function downloadPhoneAlarmICS(item) {
+    // Combines item date and time into a local Date object
+    var startDate = new Date(item.date + "T" + item.time + ":00");
+    // Sets default event duration to 1 hour (3,600,000 ms) after start time
+    var endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+    // Gets current timestamp for DTSTAMP required by iCalendar specification
+    var nowDate = new Date();
+
+    // Formats start, end, and creation timestamps for the .ics file
+    var dtStart = formatICSDate(startDate);
+    var dtEnd = formatICSDate(endDate);
+    var dtStamp = formatICSDate(nowDate);
+
+    // Sets venue text or default placeholder
+    var locationText = item.venue ? item.venue : "Not specified";
+    // Builds event summary title including category (e.g. "[Examination] CSC 201")
+    var summaryText = "[" + item.category + "] " + item.title;
+    // Builds description text for the phone calendar entry
+    var descriptionText = "Academic Countdown Tracker Reminder - Category: " + item.category;
+
+    // Constructs standard iCalendar (.ics) file lines with two VALARM triggers:
+    // 1) 30 minutes before (-PT30M) and 2) At the exact start/due time (PT0M)
+    var icsLines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Academic Countdown Tracker//Student App//EN",
+        "BEGIN:VEVENT",
+        "UID:" + item.id + "@academictracker.local",
+        "DTSTAMP:" + dtStamp,
+        "DTSTART:" + dtStart,
+        "DTEND:" + dtEnd,
+        "SUMMARY:" + summaryText,
+        "DESCRIPTION:" + descriptionText,
+        "LOCATION:" + locationText,
+        "BEGIN:VALARM",
+        "TRIGGER:-PT30M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Starting Soon (30 mins): " + summaryText,
+        "END:VALARM",
+        "BEGIN:VALARM",
+        "TRIGGER:PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Time is UP: " + summaryText,
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+    ];
+
+    // Joins all lines using standard CRLF line breaks required by .ics files
+    var icsContent = icsLines.join("\r\n");
+
+    // Creates a downloadable Blob object containing the calendar text
+    var blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    // Creates a temporary object URL pointing to the Blob in memory
+    var downloadUrl = URL.createObjectURL(blob);
+
+    // Creates a hidden anchor link element to trigger the file download
+    var tempLink = document.createElement("a");
+    // Points the link to our generated .ics file URL
+    tempLink.href = downloadUrl;
+    // Sets a clean filename for the downloaded reminder
+    tempLink.download = item.category.toLowerCase() + "-alarm-" + item.date + ".ics";
+    // Appends link briefly to document body
+    document.body.appendChild(tempLink);
+    // Programmatically clicks the link to start the download
+    tempLink.click();
+    // Removes the temporary link from the document
+    document.body.removeChild(tempLink);
+    // Frees memory used by the temporary URL
+    URL.revokeObjectURL(downloadUrl);
+
+    // Shows a friendly confirmation toast telling the student what to do next
+    showToastMessage("Phone alarm file downloaded! Open the .ics file to save the alert to your phone's Calendar.");
+}
+
+// ==============================================================================
 // FUNCTION: loadItemsFromLocalStorage
-// WHAT IT DOES: Reads saved JSON string from browser storage and parses it into array
-// WHY IT IS NEEDED: Preserves user data across page refreshes and browser restarts
+// WHAT IT DOES: Reads saved JSON string from browser localStorage into academicItems
+// WHY IT IS NEEDED: Restores saved events when refreshing or reopening the browser
 // ==============================================================================
 function loadItemsFromLocalStorage() {
-    // Gets the raw string saved under our storage key from the browser's localStorage
+    // Reads the raw JSON string stored under our key
     var savedData = localStorage.getItem(STORAGE_KEY);
-    // Checks if any saved data was actually found in storage
+    // Checks if data was found in storage
     if (savedData !== null) {
-        // Parses the JSON string back into a JavaScript array of objects
+        // Parses the JSON string back into a JavaScript array
         academicItems = JSON.parse(savedData);
     } else {
-        // If no data exists yet, initialize as an empty array
+        // Starts with an empty array if nothing was saved yet
         academicItems = [];
     }
 }
 
 // ==============================================================================
 // FUNCTION: saveItemsToLocalStorage
-// WHAT IT DOES: Converts the academicItems array to JSON and writes it to localStorage
-// WHY IT IS NEEDED: Ensures changes (adding, deleting, clearing) persist reliably
+// WHAT IT DOES: Converts academicItems array to JSON and writes it to localStorage
+// WHY IT IS NEEDED: Saves additions, deletions, and alert flags permanently on device
 // ==============================================================================
 function saveItemsToLocalStorage() {
-    // Converts the academicItems array into a readable JSON string
+    // Converts JavaScript array into a JSON text string
     var jsonString = JSON.stringify(academicItems);
-    // Writes the JSON string into localStorage under our predefined storage key
+    // Saves the JSON text into localStorage
     localStorage.setItem(STORAGE_KEY, jsonString);
 }
 
 // ==============================================================================
 // FUNCTION: formatTwoDigits
-// WHAT IT DOES: Adds a leading zero to single digit numbers (e.g. 5 becomes "05")
-// WHY IT IS NEEDED: Keeps countdown clock digits uniform and neatly aligned
+// WHAT IT DOES: Adds a leading zero to numbers below 10 (e.g. 7 becomes "07")
+// WHY IT IS NEEDED: Keeps digital timer boxes uniform in width
 // ==============================================================================
 function formatTwoDigits(number) {
-    // Checks if the number is less than 10
+    // Checks if number is a single digit
     if (number < 10) {
-        // Adds "0" in front of the single digit number
+        // Prepends "0" string
         return "0" + number;
     }
-    // Returns the number as a string unchanged if it is 10 or greater
+    // Converts two-digit (or larger) number to string
     return "" + number;
 }
 
 // ==============================================================================
 // FUNCTION: calculateCountdownInfo
-// WHAT IT DOES: Compares event date/time with the current clock time
-// WHY IT IS NEEDED: Determines status (Upcoming/Starting Soon/Passed) & remaining time
+// WHAT IT DOES: Calculates remaining days, hours, minutes, seconds, and status
+// WHY IT IS NEEDED: Powers the live 4-box digital countdown and status badges
 // ==============================================================================
 function calculateCountdownInfo(dateString, timeString) {
-    // Combines the date and time strings into standard ISO datetime format (YYYY-MM-DDTHH:MM:00)
+    // Builds ISO datetime string (YYYY-MM-DDTHH:MM:00)
     var fullDateTimeString = dateString + "T" + timeString + ":00";
-    // Creates a JavaScript Date object representing the event's target date and time
+    // Creates Date object for the target event time
     var targetDate = new Date(fullDateTimeString);
-    // Creates a JavaScript Date object representing the exact current moment
+    // Creates Date object for the current moment
     var currentDate = new Date();
-    // Calculates the difference between target time and current time in milliseconds
+    // Finds difference in milliseconds
     var differenceMs = targetDate.getTime() - currentDate.getTime();
 
-    // Variable to hold the calculated status category string
+    // Default status and time unit values
     var status = "Upcoming";
-    // Variable to hold the human-readable countdown text string
-    var countdownText = "";
+    var days = 0;
+    var hours = 0;
+    var minutes = 0;
+    var seconds = 0;
 
-    // Checks if the target time has already occurred in the past
+    // Checks if the target time has already passed
     if (differenceMs <= 0) {
-        // Sets status to Passed because the time has elapsed
+        // Marks item as Passed
         status = "Passed";
-        // Sets display text showing the event has concluded or deadline passed
-        countdownText = "Deadline / Event has passed";
     } else {
-        // 30 minutes in milliseconds = 30 minutes * 60 seconds * 1000 milliseconds = 1,800,000 ms
+        // 30 minutes in milliseconds (30 * 60 * 1000)
         var thirtyMinutesMs = 30 * 60 * 1000;
-        // Checks if the event or deadline is scheduled within the next 30 minutes
+        // Flags events within 30 minutes as Starting Soon
         if (differenceMs <= thirtyMinutesMs) {
-            // Flags item with urgent "Starting Soon" status
             status = "Starting Soon";
         } else {
-            // Otherwise the event is in the normal "Upcoming" state
             status = "Upcoming";
         }
 
-        // Calculates total full days remaining by dividing total ms by ms in a day
-        var days = Math.floor(differenceMs / (1000 * 60 * 60 * 24));
-        // Calculates remaining hours after subtracting full days
-        var hours = Math.floor((differenceMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        // Calculates remaining minutes after subtracting full hours
-        var minutes = Math.floor((differenceMs % (1000 * 60 * 60)) / (1000 * 60));
-        // Calculates remaining seconds after subtracting full minutes
-        var seconds = Math.floor((differenceMs % (1000 * 60)) / 1000);
-
-        // Formats days, hours, minutes, and seconds with clean two-digit padding
-        countdownText = formatTwoDigits(days) + "d " +
-                        formatTwoDigits(hours) + "h " +
-                        formatTwoDigits(minutes) + "m " +
-                        formatTwoDigits(seconds) + "s";
+        // Calculates full days remaining
+        days = Math.floor(differenceMs / (1000 * 60 * 60 * 24));
+        // Calculates remaining hours after days
+        hours = Math.floor((differenceMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        // Calculates remaining minutes after hours
+        minutes = Math.floor((differenceMs % (1000 * 60 * 60)) / (1000 * 60));
+        // Calculates remaining seconds after minutes
+        seconds = Math.floor((differenceMs % (1000 * 60)) / 1000);
     }
 
-    // Returns an object containing status, formatted countdown, and difference in ms
+    // Returns structured countdown object for rendering
     return {
         status: status,
-        countdownText: countdownText,
-        differenceMs: differenceMs,
-        targetDateObj: targetDate
+        days: formatTwoDigits(days),
+        hours: formatTwoDigits(hours),
+        minutes: formatTwoDigits(minutes),
+        seconds: formatTwoDigits(seconds),
+        differenceMs: differenceMs
     };
 }
 
 // ==============================================================================
 // FUNCTION: renderCountdownList
-// WHAT IT DOES: Builds and injects HTML cards for all items matching current filters
-// WHY IT IS NEEDED: Updates the user interface dynamically every second as time ticks
+// WHAT IT DOES: Updates summary stats, filters items, and renders all cards
+// WHY IT IS NEEDED: Keeps the entire dashboard accurate every single second
 // ==============================================================================
 function renderCountdownList() {
-    // Reads current value of category filter dropdown (All, Lecture, Test, Examination, Assignment)
+    // Reads selected category filter
     var selectedCategory = categoryFilter.value;
-    // Reads current value of status filter dropdown (All, Upcoming, Starting Soon, Passed)
+    // Reads selected status filter
     var selectedStatus = statusFilter.value;
+    // Reads lowercase trimmed search keyword
+    var searchKeyword = searchInput.value.trim().toLowerCase();
 
-    // Clears existing HTML cards inside the container before re-rendering
+    // Clears existing cards from the list container
     countdownList.innerHTML = "";
 
-    // Counter variable to keep track of how many cards are actively displayed
-    var visibleItemCount = 0;
+    // Counters for the top summary stat cards
+    var totalCount = academicItems.length;
+    var upcomingCount = 0;
+    var soonCount = 0;
+    var passedCount = 0;
 
-    // Tracks if an item's alert state changed so we can update localStorage once
+    // Counter for how many cards match the active filters
+    var visibleItemCount = 0;
+    // Tracks if any item's alert flag changed during this tick
     var stateChanged = false;
 
-    // Standard for-loop iterating through each item in our academicItems array
+    // Loops through every saved item
     for (var i = 0; i < academicItems.length; i++) {
-        // Gets reference to current item object from the array
+        // Current item object
         var item = academicItems[i];
-
-        // Calculates current time remaining and status for this specific item
+        // Calculates live countdown info for this item
         var info = calculateCountdownInfo(item.date, item.time);
 
-        // Audio Alert Trigger: If countdown reached zero and hasn't played alert yet
+        // Updates top summary stat counts based on item's live status
+        if (info.status === "Upcoming") {
+            upcomingCount = upcomingCount + 1;
+        } else if (info.status === "Starting Soon") {
+            soonCount = soonCount + 1;
+        } else if (info.status === "Passed") {
+            passedCount = passedCount + 1;
+        }
+
+        // Audio Alert Check: Plays chime once when an active item reaches zero
         if (info.differenceMs <= 0 && item.hasAlerted !== true) {
-            // Only chime if the event expired recently while app was active (within last 10 seconds)
+            // Only plays chime if it expired within the last 10 seconds while tab was open
             if (info.differenceMs > -10000) {
-                // Plays pleasant two-tone audio alert chime
                 playNotificationSound();
+                showToastMessage("Time is UP for: " + item.title + " (" + item.category + ")");
             }
-            // Marks this item as alerted so it does not repeatedly chime every second
+            // Marks item so chime does not repeat every second
             item.hasAlerted = true;
-            // Flags that storage needs updating
             stateChanged = true;
         }
 
-        // Checks if current item matches the category filter condition
-        var matchesCategory = false;
-        // If filter is "All", every item matches
-        if (selectedCategory === "All") {
-            matchesCategory = true;
-        } else if (selectedCategory === item.category) {
-            // Otherwise matches if item category equals selected category
-            matchesCategory = true;
+        // Checks Category filter match
+        var matchesCategory = (selectedCategory === "All" || selectedCategory === item.category);
+        // Checks Status filter match
+        var matchesStatus = (selectedStatus === "All" || selectedStatus === info.status);
+        // Checks Search keyword match against title or venue
+        var matchesSearch = true;
+        if (searchKeyword !== "") {
+            var titleLower = item.title.toLowerCase();
+            var venueLower = item.venue ? item.venue.toLowerCase() : "";
+            // Uses simple indexOf check to see if keyword appears in title or venue
+            if (titleLower.indexOf(searchKeyword) === -1 && venueLower.indexOf(searchKeyword) === -1) {
+                matchesSearch = false;
+            }
         }
 
-        // Checks if current item matches the status filter condition
-        var matchesStatus = false;
-        // If status filter is "All", every item matches
-        if (selectedStatus === "All") {
-            matchesStatus = true;
-        } else if (selectedStatus === info.status) {
-            // Otherwise matches if item status equals selected status
-            matchesStatus = true;
-        }
-
-        // Only create and show card if BOTH category and status filters match
-        if (matchesCategory === true && matchesStatus === true) {
-            // Increments the displayed item counter
+        // Only builds and displays the card if all three filters match
+        if (matchesCategory && matchesStatus && matchesSearch) {
             visibleItemCount = visibleItemCount + 1;
 
-            // Creates a new div element to serve as the card wrapper
+            // Creates outer card div
             var card = document.createElement("div");
-            // Sets class attribute for the card styling
+            // Base card class
             card.className = "countdown-card";
 
-            // Determines CSS class modifier based on category for border styling
+            // Adds category-specific left border class
             if (item.category === "Lecture") {
                 card.classList.add("card-lecture");
             } else if (item.category === "Test") {
@@ -302,7 +465,12 @@ function renderCountdownList() {
                 card.classList.add("card-assignment");
             }
 
-            // Determines CSS class for the category badge pill
+            // Adds urgent highlight class if Starting Soon
+            if (info.status === "Starting Soon") {
+                card.classList.add("card-urgent");
+            }
+
+            // Selects badge CSS class for category pill
             var categoryBadgeClass = "badge-lecture";
             if (item.category === "Test") {
                 categoryBadgeClass = "badge-test";
@@ -312,7 +480,7 @@ function renderCountdownList() {
                 categoryBadgeClass = "badge-assignment";
             }
 
-            // Determines CSS class for the status badge pill
+            // Selects badge CSS class for status pill
             var statusBadgeClass = "status-upcoming";
             if (info.status === "Starting Soon") {
                 statusBadgeClass = "status-soon";
@@ -320,186 +488,239 @@ function renderCountdownList() {
                 statusBadgeClass = "status-passed";
             }
 
-            // Determines timer text CSS class (grayed out if passed)
-            var timerValueClass = "timer-value";
-            if (info.status === "Passed") {
-                timerValueClass = "timer-value timer-passed";
-            }
-
-            // Formats display string for optional venue, portal, or notes
-            var venueDisplay = "";
+            // Formats venue text safely
+            var venueDisplay = "Venue / Portal: Not specified";
             if (item.venue && item.venue.trim() !== "") {
-                venueDisplay = "Venue / Portal / Notes: " + item.venue;
-            } else {
-                venueDisplay = "Venue / Portal: Not specified";
+                venueDisplay = "Venue / Portal: " + escapeHtml(item.venue);
             }
 
-            // Determines descriptive label for date depending on whether it is an assignment
-            var dateLabel = (item.category === "Assignment") ? "Due Date: " : "Scheduled: ";
-            // Formats readable date and time string e.g. "Due Date: 2026-11-20 at 23:59"
-            var scheduleDisplay = dateLabel + item.date + " at " + item.time;
+            // Uses "Due Date" for Assignments and "Scheduled" for Lectures/Tests/Exams
+            var datePrefix = (item.category === "Assignment") ? "Due Date: " : "Scheduled: ";
+            var scheduleDisplay = datePrefix + escapeHtml(item.date) + " at " + escapeHtml(item.time);
 
-            // Builds internal card HTML content with template placeholders
+            // Builds either the 4-box digital timer or the Passed banner
+            var timerSectionHtml = "";
+            if (info.status === "Passed") {
+                timerSectionHtml = '<div class="passed-banner">Deadline / Event has passed</div>';
+            } else {
+                timerSectionHtml =
+                    '<div class="countdown-boxes">' +
+                        '<div class="time-box"><span class="time-num">' + info.days + '</span><span class="time-unit">Days</span></div>' +
+                        '<div class="time-box"><span class="time-num">' + info.hours + '</span><span class="time-unit">Hrs</span></div>' +
+                        '<div class="time-box"><span class="time-num">' + info.minutes + '</span><span class="time-unit">Min</span></div>' +
+                        '<div class="time-box"><span class="time-num">' + info.seconds + '</span><span class="time-unit">Sec</span></div>' +
+                    '</div>';
+            }
+
+            // Only shows "Set Phone Alarm" button for events that have not passed yet
+            var alarmButtonHtml = "";
+            if (info.status !== "Passed") {
+                alarmButtonHtml = '<button type="button" class="alarm-item-btn" data-id="' + item.id + '" title="Download calendar reminder with phone alarm">Set Phone Alarm</button>';
+            }
+
+            // Assembles full card HTML
             card.innerHTML =
                 '<div class="card-header">' +
-                    '<span class="category-badge ' + categoryBadgeClass + '">' + item.category + '</span>' +
+                    '<span class="category-badge ' + categoryBadgeClass + '">' + escapeHtml(item.category) + '</span>' +
                     '<span class="status-badge ' + statusBadgeClass + '">' + info.status + '</span>' +
                 '</div>' +
                 '<div class="card-body">' +
-                    '<h3 class="card-title">' + item.title + '</h3>' +
-                    '<p class="card-venue">' + venueDisplay + '</p>' +
-                    '<p class="card-datetime">' + scheduleDisplay + '</p>' +
+                    '<h3 class="card-title">' + escapeHtml(item.title) + '</h3>' +
+                    '<p class="card-meta">' + venueDisplay + '</p>' +
+                    '<p class="card-meta">' + scheduleDisplay + '</p>' +
                 '</div>' +
-                '<div class="card-timer-container">' +
-                    '<div class="' + timerValueClass + '">' + info.countdownText + '</div>' +
-                '</div>' +
+                timerSectionHtml +
                 '<div class="card-footer">' +
-                    '<button type="button" class="delete-item-btn" data-id="' + item.id + '">Delete Item</button>' +
+                    alarmButtonHtml +
+                    '<button type="button" class="delete-item-btn" data-id="' + item.id + '">Delete</button>' +
                 '</div>';
 
-            // Appends the newly assembled countdown card into the countdown list container
+            // Adds completed card to the page
             countdownList.appendChild(card);
         }
     }
 
-    // If an item alerted state changed, save array to localStorage to persist state
-    if (stateChanged === true) {
+    // Persists any alert-state changes to localStorage
+    if (stateChanged) {
         saveItemsToLocalStorage();
     }
 
-    // Updates the summary counter text to reflect visible and total counts
-    counterSummary.textContent = "Showing " + visibleItemCount + " of " + academicItems.length + " total event(s)";
+    // Updates the 4 top stat cards
+    statTotal.textContent = totalCount;
+    statUpcoming.textContent = upcomingCount;
+    statSoon.textContent = soonCount;
+    statPassed.textContent = passedCount;
 
-    // If no items matched current filter or array is empty, display empty state box
+    // Updates the filter counter text
+    counterSummary.textContent = "Showing " + visibleItemCount + " of " + totalCount + " event(s)";
+
+    // Shows a helpful empty-state message if no cards are displayed
     if (visibleItemCount === 0) {
-        // Creates empty state notice div
-        var emptyNotice = document.createElement("div");
-        // Assigns empty state styling class
-        emptyNotice.className = "empty-state";
-        // Provides helpful friendly message explaining why list is blank
-        emptyNotice.textContent = "No academic countdown items match your current filter selection. Add an event or deadline above!";
-        // Appends notice into the list container
-        countdownList.appendChild(emptyNotice);
+        var emptyBox = document.createElement("div");
+        emptyBox.className = "empty-state";
+        if (totalCount === 0) {
+            emptyBox.innerHTML =
+                '<p class="empty-state-title">No academic countdowns yet</p>' +
+                '<p class="empty-state-sub">Use the form above to add your next Lecture, Test, Exam, or Assignment deadline.</p>';
+        } else {
+            emptyBox.innerHTML =
+                '<p class="empty-state-title">No matching items found</p>' +
+                '<p class="empty-state-sub">Try clearing your search box or changing the Category / Status filters.</p>';
+        }
+        countdownList.appendChild(emptyBox);
     }
 
-    // Attaches click event listeners to all newly rendered Delete buttons
-    attachDeleteButtonListeners();
+    // Attaches click handlers to all rendered Phone Alarm and Delete buttons
+    attachCardButtonListeners();
 }
 
 // ==============================================================================
-// FUNCTION: attachDeleteButtonListeners
-// WHAT IT DOES: Finds all Delete buttons on the page and links them to deleteItemHandler
-// WHY IT IS NEEDED: Allows students to click "Delete Item" on any card cleanly
+// FUNCTION: attachCardButtonListeners
+// WHAT IT DOES: Connects click events to every Set Phone Alarm and Delete button
+// WHY IT IS NEEDED: Buttons are re-created on render, so listeners must be re-bound
 // ==============================================================================
-function attachDeleteButtonListeners() {
-    // Selects all buttons currently on the page that have the delete-item-btn class
+function attachCardButtonListeners() {
+    // Finds all Delete buttons currently in the DOM
     var deleteButtons = document.querySelectorAll(".delete-item-btn");
-    // Loops through each delete button found in the DOM
+    // Loops through each Delete button
     for (var i = 0; i < deleteButtons.length; i++) {
-        // Adds click event listener to each individual delete button
         deleteButtons[i].addEventListener("click", handleDeleteButtonClick);
+    }
+
+    // Finds all Set Phone Alarm buttons currently in the DOM
+    var alarmButtons = document.querySelectorAll(".alarm-item-btn");
+    // Loops through each Set Phone Alarm button
+    for (var j = 0; j < alarmButtons.length; j++) {
+        alarmButtons[j].addEventListener("click", handleAlarmButtonClick);
+    }
+}
+
+// ==============================================================================
+// FUNCTION: handleAlarmButtonClick
+// WHAT IT DOES: Finds the clicked item by ID and downloads its .ics phone alarm
+// WHY IT IS NEEDED: Lets students add any countdown directly to their phone's alarm/calendar
+// ==============================================================================
+function handleAlarmButtonClick(event) {
+    // Reads the item's unique ID from the button's data-id attribute
+    var targetId = event.target.getAttribute("data-id");
+    // Searches academicItems array for the matching item
+    for (var i = 0; i < academicItems.length; i++) {
+        if (String(academicItems[i].id) === String(targetId)) {
+            // Generates and downloads the .ics phone reminder file
+            downloadPhoneAlarmICS(academicItems[i]);
+            return;
+        }
     }
 }
 
 // ==============================================================================
 // FUNCTION: handleDeleteButtonClick
-// WHAT IT DOES: Reads the unique ID stored on the clicked button and deletes the item
-// WHY IT IS NEEDED: Identifies exact item clicked by the user to remove it
+// WHAT IT DOES: Confirms deletion and removes the selected item
+// WHY IT IS NEEDED: Prevents accidental deletion while keeping cleanup easy
 // ==============================================================================
 function handleDeleteButtonClick(event) {
-    // Reads the data-id attribute value stored on the clicked delete button
+    // Reads the item ID stored on the clicked Delete button
     var itemIdToDelete = event.target.getAttribute("data-id");
-    // Confirms with the user before deleting the item
+    // Prompts user to confirm
     var confirmDelete = confirm("Are you sure you want to delete this countdown item?");
-    // Only proceed if student confirms deletion
+    // Proceeds only if confirmed
     if (confirmDelete === true) {
-        // Calls our helper function to remove the item with this specific ID
         removeItemById(itemIdToDelete);
+        showToastMessage("Countdown item deleted.");
     }
 }
 
 // ==============================================================================
 // FUNCTION: removeItemById
-// WHAT IT DOES: Removes an item matching the given ID from academicItems array
-// WHY IT IS NEEDED: Updates the array, saves to localStorage, and refreshes the UI
+// WHAT IT DOES: Filters out the item matching targetId and saves updated list
+// WHY IT IS NEEDED: Updates memory, localStorage, and UI together
 // ==============================================================================
 function removeItemById(targetId) {
-    // Creates a new empty array to hold the remaining items
+    // Creates a fresh array for remaining items
     var updatedItems = [];
-    // Loops through all current items in memory
+    // Copies all items except the one being deleted
     for (var i = 0; i < academicItems.length; i++) {
-        // Converts id to string comparison so types match reliably
         if (String(academicItems[i].id) !== String(targetId)) {
-            // Keeps any item whose ID does not match the target to delete
             updatedItems.push(academicItems[i]);
         }
     }
-    // Replaces the old array with the filtered updated array
+    // Replaces global array
     academicItems = updatedItems;
-    // Persists the updated array to browser localStorage
+    // Saves to localStorage
     saveItemsToLocalStorage();
-    // Re-renders the UI immediately to reflect removal
+    // Re-renders the list immediately
     renderCountdownList();
 }
 
 // ==============================================================================
+// FUNCTION: setDefaultDateToday
+// WHAT IT DOES: Sets the date picker's default value to today's date
+// WHY IT IS NEEDED: Saves students from scrolling through months when adding today's events
+// ==============================================================================
+function setDefaultDateToday() {
+    // Gets current date
+    var now = new Date();
+    // Formats YYYY-MM-DD
+    var todayFormatted = now.getFullYear() + "-" +
+                         formatTwoDigits(now.getMonth() + 1) + "-" +
+                         formatTwoDigits(now.getDate());
+    // Sets dateInput value
+    dateInput.value = todayFormatted;
+}
+
+// ==============================================================================
 // FUNCTION: handleFormSubmit
-// WHAT IT DOES: Validates form input, creates new item object, saves and resets form
-// WHY IT IS NEEDED: Handles student adding a new Lecture, Test, Exam, or Assignment
+// WHAT IT DOES: Validates inputs, adds the new event, saves, and resets the form
+// WHY IT IS NEEDED: Creates a reliable single source of truth for new countdowns
 // ==============================================================================
 function handleFormSubmit(event) {
-    // Prevents standard browser page reload behavior on form submission
+    // Stops default browser page reload
     event.preventDefault();
 
-    // Hides any previous error message and clears text
+    // Hides previous error message
     formErrorMessage.style.display = "none";
     formErrorMessage.textContent = "";
 
-    // Reads and trims whitespace from category dropdown selection
+    // Reads and trims form field values
     var categoryValue = categoryInput.value.trim();
-    // Reads and trims whitespace from course title input field
     var titleValue = titleInput.value.trim();
-    // Reads and trims whitespace from venue input field (optional)
     var venueValue = venueInput.value.trim();
-    // Reads date value chosen by student
     var dateValue = dateInput.value;
-    // Reads time value chosen by student
     var timeValue = timeInput.value;
 
-    // Validation Check 1: Ensure Category is selected
+    // Validation 1: Category required
     if (categoryValue === "") {
         formErrorMessage.textContent = "Please select a category (Lecture, Test, Examination, or Assignment).";
         formErrorMessage.style.display = "block";
         return;
     }
 
-    // Validation Check 2: Ensure Course Title is filled
+    // Validation 2: Title required
     if (titleValue === "") {
         formErrorMessage.textContent = "Please enter a course code or event/assignment title.";
         formErrorMessage.style.display = "block";
         return;
     }
 
-    // Validation Check 3: Ensure Date is selected
+    // Validation 3: Date required
     if (dateValue === "") {
-        formErrorMessage.textContent = "Please select a valid event date or due date.";
+        formErrorMessage.textContent = "Please select a valid date or due date.";
         formErrorMessage.style.display = "block";
         return;
     }
 
-    // Validation Check 4: Ensure Time is selected
+    // Validation 4: Time required
     if (timeValue === "") {
         formErrorMessage.textContent = "Please select a valid start time or due time.";
         formErrorMessage.style.display = "block";
         return;
     }
 
-    // Checks if the user added an event that is already in the past
+    // Checks if the new event is already in the past
     var checkInfo = calculateCountdownInfo(dateValue, timeValue);
-    // If already passed, set hasAlerted = true so it does not beep immediately
     var initialAlertState = (checkInfo.differenceMs <= 0);
 
-    // Creates a new academic item object with a unique timestamp ID
+    // Creates new event object
     var newItem = {
         id: Date.now(),
         category: categoryValue,
@@ -510,74 +731,77 @@ function handleFormSubmit(event) {
         hasAlerted: initialAlertState
     };
 
-    // Adds the new item to the beginning of the academicItems array (newest first)
+    // Inserts new item at the top of the list
     academicItems.unshift(newItem);
-
-    // Saves the updated array to browser localStorage
+    // Persists to localStorage
     saveItemsToLocalStorage();
-
-    // Re-renders the countdown cards immediately so the new item appears
+    // Refreshes dashboard
     renderCountdownList();
-
-    // Resets all input fields on the form back to empty
+    // Resets form inputs and restores today's date as default
     trackerForm.reset();
+    setDefaultDateToday();
+
+    // Shows friendly confirmation banner
+    showToastMessage(categoryValue + " added! Tap 'Set Phone Alarm' on the card to save it to your phone.");
 }
 
 // ==============================================================================
 // FUNCTION: handleClearAll
-// WHAT IT DOES: Prompts confirmation, clears array, wipes localStorage, and re-renders
-// WHY IT IS NEEDED: Allows student to reset all items cleanly at once
+// WHAT IT DOES: Confirms and clears all saved countdown items
+// WHY IT IS NEEDED: Lets students reset their tracker cleanly at end of semester
 // ==============================================================================
 function handleClearAll() {
-    // Checks if there are even any items to clear
+    // Alerts if list is already empty
     if (academicItems.length === 0) {
-        alert("There are no countdown items to clear.");
+        showToastMessage("There are no countdown items to clear.");
         return;
     }
 
-    // Asks user for explicit confirmation before wiping all records
+    // Confirms before wiping everything
     var confirmed = confirm("Are you sure you want to clear ALL academic countdown items? This cannot be undone.");
-    // Only proceed if user clicked OK
     if (confirmed === true) {
-        // Resets the items array back to an empty array
         academicItems = [];
-        // Saves the now-empty array to localStorage
         saveItemsToLocalStorage();
-        // Re-renders the display to show empty state
         renderCountdownList();
+        showToastMessage("All countdown items cleared.");
     }
 }
 
 // ==============================================================================
 // INITIALIZATION & EVENT LISTENERS
-// WHAT IT DOES: Hooks up buttons, form submissions, filters, audio test, and timer loop
-// WHY IT IS NEEDED: Wires all user interactions and starts live 1-second countdowns
+// WHAT IT DOES: Loads saved data, sets defaults, wires listeners, starts 1s timer
+// WHY IT IS NEEDED: Starts the application cleanly once HTML is ready
 // ==============================================================================
 
-// Event Listener: Runs when DOM content is fully loaded by the browser
+// Runs when the HTML document has finished loading
 document.addEventListener("DOMContentLoaded", function() {
-    // Loads any previously saved items from localStorage into memory
+    // Loads saved items from localStorage
     loadItemsFromLocalStorage();
-
-    // Renders initial countdown list from loaded items
+    // Sets today's date in the date picker
+    setDefaultDateToday();
+    // Renders the initial cards and stats
     renderCountdownList();
-
-    // Starts an interval timer running every 1000 milliseconds (1 second)
-    // to recalculate and refresh live countdown times on all active cards
+    // Updates countdown timers every 1000 milliseconds (1 second)
     setInterval(renderCountdownList, 1000);
 });
 
-// Event Listener: Triggers handleFormSubmit when user submits the form
+// Listens for form submission
 trackerForm.addEventListener("submit", handleFormSubmit);
 
-// Event Listener: Re-renders the list whenever the Category filter dropdown changes
+// Listens for typing in the search box
+searchInput.addEventListener("input", renderCountdownList);
+
+// Listens for Category dropdown changes
 categoryFilter.addEventListener("change", renderCountdownList);
 
-// Event Listener: Re-renders the list whenever the Status filter dropdown changes
+// Listens for Status dropdown changes
 statusFilter.addEventListener("change", renderCountdownList);
 
-// Event Listener: Plays test chime sound when student clicks Test Sound button
-testSoundBtn.addEventListener("click", playNotificationSound);
+// Listens for Test Audio Chime button click
+testSoundBtn.addEventListener("click", function() {
+    playNotificationSound();
+    showToastMessage("Playing test audio chime!");
+});
 
-// Event Listener: Triggers handleClearAll when student clicks Clear All button
+// Listens for Clear All button click
 clearAllBtn.addEventListener("click", handleClearAll);

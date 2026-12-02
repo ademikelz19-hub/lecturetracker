@@ -1,692 +1,996 @@
-/* CSS Reset: Universal selector resets margin, padding, and box-sizing across all browsers */
+/* CSS Reset: Universal selector normalizes box sizing and removes default browser margins/padding */
 * {
-    /* Ensures padding and border are included in element's total width and height calculations */
+    /* Includes padding and border inside each element's declared width and height */
     box-sizing: border-box;
-    /* Removes browser default margins so spacing is consistent and predictable */
+    /* Removes default outer spacing across all HTML elements */
     margin: 0;
-    /* Removes browser default padding so spacing is consistent and predictable */
+    /* Removes default inner spacing across all HTML elements */
     padding: 0;
 }
 
-/* Base Body Styles: Sets up fonts, page background, and text colors */
+/* Base Body Styling: Sets typography, soft neutral background, and readable text color */
 body {
-    /* Uses a clean, modern, readable sans-serif font stack standard across operating systems */
+    /* Clean system sans-serif font stack that renders crisply on Windows, Mac, Android, and iOS */
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    /* Sets a pleasant, soft, light-slate background to reduce eye strain */
+    /* Soft cool-gray page background so white cards stand out cleanly */
     background-color: #f1f5f9;
-    /* Dark charcoal text color ensures high contrast and clear readability */
+    /* Deep slate text color for comfortable reading contrast */
     color: #1e293b;
-    /* Improves readability with a comfortable line height spacing */
-    line-height: 1.6;
-    /* Adds top and bottom breathing room around the page content */
-    padding: 24px 16px;
+    /* Comfortable line spacing for paragraphs and labels */
+    line-height: 1.5;
+    /* Bottom padding so the footer has breathing room */
+    padding-bottom: 36px;
 }
 
-/* Main Container: Centers the application and constrains width for both desktop and mobile */
-.app-container {
-    /* Maximum width so content does not stretch too wide on desktop monitors */
-    max-width: 900px;
-    /* Centers the container horizontally on the page */
+/* Top Hero Banner: Gives the web app a polished, academic header */
+.hero-header {
+    /* Rich navy-to-royal-blue gradient background */
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    /* White text for strong contrast against the blue gradient */
+    color: #ffffff;
+    /* Vertical and horizontal padding inside the banner */
+    padding: 28px 16px 36px 16px;
+    /* Subtle shadow below the header */
+    box-shadow: 0 4px 12px rgba(30, 58, 138, 0.18);
+}
+
+/* Inner Hero Wrapper: Aligns header text with the main container width */
+.hero-inner {
+    /* Matches the max width of the main content area */
+    max-width: 920px;
+    /* Centers the header content horizontally */
     margin: 0 auto;
-}
-
-/* Header Section: Styles the top banner with titles */
-.app-header {
-    /* Centers title and subtitle text */
+    /* Centers text cleanly */
     text-align: center;
-    /* Adds bottom margin separating header from the input form */
-    margin-bottom: 24px;
 }
 
-/* Main Title: Large primary heading styling */
+/* Small Pill Badge above the main title */
+.hero-badge {
+    /* Allows padding and border-radius while staying inline */
+    display: inline-block;
+    /* Semi-transparent white background */
+    background-color: rgba(255, 255, 255, 0.18);
+    /* Crisp white text */
+    color: #ffffff;
+    /* Small uppercase label font */
+    font-size: 0.75rem;
+    /* Semi-bold weight */
+    font-weight: 600;
+    /* Uppercase styling for badge feel */
+    text-transform: uppercase;
+    /* Slight letter spacing */
+    letter-spacing: 0.06em;
+    /* Internal pill padding */
+    padding: 4px 12px;
+    /* Fully rounded pill corners */
+    border-radius: 9999px;
+    /* Space below the badge */
+    margin-bottom: 10px;
+}
+
+/* Main Heading inside the hero banner */
 .main-title {
-    /* Large font size to establish strong visual hierarchy */
+    /* Large readable heading size */
     font-size: 2rem;
-    /* Bold weight so the title stands out clearly */
+    /* Bold font weight */
     font-weight: 700;
-    /* Deep navy blue color matching an academic theme */
-    color: #1e3a8a;
-    /* Small bottom margin separating title from subtitle */
+    /* Space below the title */
     margin-bottom: 6px;
 }
 
-/* Subtitle: Explanatory text under main heading */
+/* Subtitle inside the hero banner */
 .subtitle {
-    /* Slightly smaller font size than main text for hierarchy */
+    /* Slightly smaller supporting text */
     font-size: 0.95rem;
-    /* Muted slate gray color indicating secondary supporting text */
-    color: #64748b;
+    /* Soft light-blue tint for hierarchy */
+    color: #dbeafe;
+    /* Constrains line length so it reads comfortably on wide screens */
+    max-width: 680px;
+    /* Centers the subtitle block */
+    margin: 0 auto;
 }
 
-/* Common Section Container: Standard white card wrapper used across all sections */
-.form-section,
-.controls-section,
-.list-section {
-    /* Crisp white background for the cards */
+/* Main Content Container: Holds stats, form, filters, and countdown cards */
+.app-container {
+    /* Maximum width for comfortable desktop viewing */
+    max-width: 920px;
+    /* Pulls container slightly up to overlap the hero banner cleanly, and centers horizontally */
+    margin: -18px auto 0 auto;
+    /* Horizontal padding on smaller screens */
+    padding: 0 16px;
+}
+
+/* Summary Stats Grid: 4 equal cards across the top */
+.stats-grid {
+    /* Uses CSS Grid to place 4 stat cards in a row */
+    display: grid;
+    /* Automatically fits cards cleanly with minimum width of 140px */
+    grid-template-columns: repeat(4, 1fr);
+    /* Spacing between stat cards */
+    gap: 12px;
+    /* Space below the stats grid */
+    margin-bottom: 18px;
+}
+
+/* Individual Stat Card */
+.stat-card {
+    /* Crisp white card background */
     background-color: #ffffff;
-    /* Soft rounded corners for a modern, approachable card look */
+    /* Rounded corners */
+    border-radius: 10px;
+    /* Internal padding */
+    padding: 14px 12px;
+    /* Centers number and label */
+    text-align: center;
+    /* Subtle elevation shadow */
+    box-shadow: 0 4px 8px rgba(15, 23, 42, 0.06);
+    /* Subtle border */
+    border: 1px solid #e2e8f0;
+    /* Thick top color accent bar */
+    border-top: 4px solid #2563eb;
+    /* Stacks number above label */
+    display: flex;
+    /* Vertical flex direction */
+    flex-direction: column;
+}
+
+/* Color accents for each stat card */
+.stat-total {
+    /* Navy accent for total items */
+    border-top-color: #1e3a8a;
+}
+.stat-upcoming {
+    /* Emerald green accent for upcoming items */
+    border-top-color: #10b981;
+}
+.stat-soon {
+    /* Amber orange accent for urgent starting soon items */
+    border-top-color: #f59e0b;
+}
+.stat-passed {
+    /* Slate gray accent for passed items */
+    border-top-color: #94a3b8;
+}
+
+/* Large Stat Number */
+.stat-number {
+    /* Prominent number size */
+    font-size: 1.5rem;
+    /* Extra bold weight */
+    font-weight: 700;
+    /* Dark slate text */
+    color: #0f172a;
+}
+
+/* Stat Label below the number */
+.stat-label {
+    /* Small label size */
+    font-size: 0.78rem;
+    /* Semi-bold label */
+    font-weight: 600;
+    /* Muted gray text */
+    color: #64748b;
+    /* Uppercase styling for clean dashboard look */
+    text-transform: uppercase;
+    /* Slight letter spacing */
+    letter-spacing: 0.04em;
+}
+
+/* Toast Notification Banner: Friendly feedback when adding items or downloading phone alarms */
+.toast-banner {
+    /* Hidden by default until JavaScript shows it */
+    display: none;
+    /* Dark emerald green background for positive feedback */
+    background-color: #065f46;
+    /* White text */
+    color: #ffffff;
+    /* Internal padding */
+    padding: 12px 16px;
+    /* Rounded corners */
+    border-radius: 8px;
+    /* Medium font size */
+    font-size: 0.9rem;
+    /* Semi-bold weight */
+    font-weight: 500;
+    /* Space below banner */
+    margin-bottom: 16px;
+    /* Subtle shadow */
+    box-shadow: 0 4px 10px rgba(6, 95, 70, 0.2);
+}
+
+/* Shared White Card Panel Styling for Form, Controls, and List sections */
+.card-panel {
+    /* Crisp white background */
+    background-color: #ffffff;
+    /* Rounded modern corners */
     border-radius: 12px;
-    /* Generous internal spacing inside each section */
+    /* Comfortable internal padding */
     padding: 20px;
-    /* Separation distance between consecutive sections */
-    margin-bottom: 20px;
-    /* Subtle box shadow to give card-like elevation off the page background */
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-    /* Subtle border outline for crisp element definition */
+    /* Space between panels */
+    margin-bottom: 18px;
+    /* Soft card shadow */
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    /* Thin border for crisp definition */
     border: 1px solid #e2e8f0;
 }
 
-/* Section Titles: Headers inside form, controls, and list cards */
-.section-title {
-    /* Medium heading size for section titles */
-    font-size: 1.25rem;
-    /* Semi-bold text styling */
-    font-weight: 600;
-    /* Slate blue heading color */
-    color: #0f172a;
-    /* Bottom margin separating title from inputs or items */
+/* Panel Header: Groups section title and helper text/counter */
+.panel-header {
+    /* Space below header before form/controls */
     margin-bottom: 16px;
-    /* Subtle divider line underneath section titles */
+    /* Bottom divider line */
     border-bottom: 2px solid #f1f5f9;
-    /* Padding between title text and the bottom divider line */
-    padding-bottom: 8px;
-}
-
-/* Form Group: Wrapper for each label and input pair */
-.form-group {
-    /* Stacks elements vertically */
+    /* Space between text and divider */
+    padding-bottom: 10px;
+    /* Flex layout to align title and right-side counter */
     display: flex;
-    /* Direction of stacked items is top to bottom */
-    flex-direction: column;
-    /* Space between each form field */
-    margin-bottom: 14px;
-}
-
-/* Form Row: Displays date and time inputs side-by-side */
-.form-row {
-    /* Uses CSS flexbox to place children in a horizontal row */
-    display: flex;
-    /* Allows items to wrap onto the next line on narrow mobile screens */
+    /* Distributes title and counter on opposite ends */
+    justify-content: space-between;
+    /* Aligns items cleanly */
+    align-items: baseline;
+    /* Wraps cleanly on narrow phones */
     flex-wrap: wrap;
-    /* Space between the side-by-side columns */
-    gap: 16px;
+    /* Small gap when wrapped */
+    gap: 6px;
+}
+
+/* Section Title Styling */
+.section-title {
+    /* Clear medium heading size */
+    font-size: 1.2rem;
+    /* Bold weight */
+    font-weight: 700;
+    /* Dark slate color */
+    color: #0f172a;
+}
+
+/* Helper Hint inside Panel Header */
+.panel-hint {
+    /* Small supporting text */
+    font-size: 0.85rem;
+    /* Muted slate color */
+    color: #64748b;
+    /* Takes full width under title */
+    width: 100%;
+}
+
+/* Form Row: Places two form fields side by side on desktop */
+.form-row {
+    /* Flexbox horizontal layout */
+    display: flex;
+    /* Wraps to vertical stack on narrow mobile screens */
+    flex-wrap: wrap;
+    /* Space between left and right columns */
+    gap: 14px;
+}
+
+/* Form Group: Wraps one label and one input */
+.form-group {
+    /* Stacks label above input */
+    display: flex;
+    /* Vertical flex direction */
+    flex-direction: column;
+    /* Space below each field */
+    margin-bottom: 14px;
 }
 
 /* Half Width Column inside Form Row */
 .half-width {
-    /* Allows column to grow to fill space */
+    /* Grows evenly to share row space */
     flex: 1;
-    /* Minimum width before wrapping occurs on small screens */
-    min-width: 220px;
+    /* Minimum width before wrapping onto its own line */
+    min-width: 230px;
 }
 
-/* Form Labels: Directs students on what each field represents */
+/* Form Label Styling */
 .form-group label {
-    /* Slightly smaller font for input field labels */
+    /* Clear readable label size */
     font-size: 0.875rem;
-    /* Medium bold for clear readability */
+    /* Semi-bold weight */
     font-weight: 600;
-    /* Slate gray color for labels */
+    /* Slate text color */
     color: #334155;
-    /* Small spacing between label and input box */
+    /* Small gap between label and input */
     margin-bottom: 6px;
 }
 
-/* Form Input and Select Controls: Common styling for all form fields */
+/* Red asterisk for required fields */
+.required-star {
+    /* Crimson red color */
+    color: #dc2626;
+}
+
+/* Muted tag for optional fields */
+.optional-tag {
+    /* Normal font weight */
+    font-weight: 400;
+    /* Muted gray color */
+    color: #94a3b8;
+    /* Slightly smaller text */
+    font-size: 0.8rem;
+}
+
+/* Shared Styling for Text Inputs, Date/Time Pickers, and Dropdowns */
 .form-group input,
 .form-group select,
+.filter-item input,
 .filter-item select {
-    /* Full width of the parent container */
+    /* Stretches to fill parent container width */
     width: 100%;
-    /* Comfortable internal padding for easy clicking and typing */
+    /* Comfortable touch/click padding */
     padding: 10px 12px;
-    /* Standard font size matching body text */
+    /* Standard readable font size */
     font-size: 0.95rem;
-    /* Clean rounded border corners */
+    /* Rounded corners */
     border-radius: 8px;
-    /* Soft light-gray border */
+    /* Soft slate border */
     border: 1px solid #cbd5e1;
-    /* Solid white background */
+    /* White input background */
     background-color: #ffffff;
-    /* Charcoal text color */
+    /* Dark text */
     color: #0f172a;
-    /* Smooth transition animation when focusing inputs */
+    /* Smooth highlight transition on focus */
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-/* Input and Select Focus State: Highlights active input when clicked or tabbed */
+/* Focus Ring when typing or selecting an input */
 .form-group input:focus,
 .form-group select:focus,
+.filter-item input:focus,
 .filter-item select:focus {
-    /* Removes default browser outline ring */
+    /* Removes harsh browser default outline */
     outline: none;
-    /* Highlights border with primary blue when focused */
+    /* Blue border highlight */
     border-color: #2563eb;
-    /* Adds a gentle blue glow around the input */
+    /* Soft blue outer glow */
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-/* Error Message Banner: Displays validation feedback when required fields are empty */
+/* Validation Error Banner */
 .error-message {
-    /* Crimson red color for error text */
-    color: #dc2626;
-    /* Light reddish-pink background for error notice */
-    background-color: #fef2f2;
-    /* Border matching warning shade */
-    border: 1px solid #fecaca;
-    /* Rounded corners for the error box */
-    border-radius: 6px;
-    /* Padding around error text */
-    padding: 8px 12px;
-    /* Smaller text for error details */
-    font-size: 0.875rem;
-    /* Bottom spacing before the submit button */
-    margin-bottom: 14px;
-    /* Hidden by default until JavaScript populates it with error text */
+    /* Hidden by default until validation fails */
     display: none;
-}
-
-/* Primary Button: Used for adding new countdown items */
-.primary-btn {
-    /* Full width button across form */
-    width: 100%;
-    /* Primary royal blue background color */
-    background-color: #2563eb;
-    /* High contrast white text */
-    color: #ffffff;
-    /* Removes default button border */
-    border: none;
-    /* Comfortable vertical and horizontal padding */
-    padding: 12px 18px;
-    /* Font size for clear button text */
-    font-size: 1rem;
-    /* Bold text weight for emphasis */
-    font-weight: 600;
-    /* Rounded modern button corners */
+    /* Red text */
+    color: #b91c1c;
+    /* Soft red background */
+    background-color: #fef2f2;
+    /* Light red border */
+    border: 1px solid #fecaca;
+    /* Rounded corners */
     border-radius: 8px;
-    /* Shows hand pointer cursor on mouse hover */
-    cursor: pointer;
-    /* Smooth background color transition on hover */
-    transition: background-color 0.2s;
+    /* Internal padding */
+    padding: 10px 12px;
+    /* Font size */
+    font-size: 0.875rem;
+    /* Semi-bold error text */
+    font-weight: 500;
+    /* Space below error box */
+    margin-bottom: 14px;
 }
 
-/* Primary Button Hover State: Slightly darker blue when user moves mouse over it */
-.primary-btn:hover {
-    /* Darker shade of royal blue on hover */
-    background-color: #1d4ed8;
-}
-
-/* Secondary Button: Used for testing audio notifications */
-.secondary-btn {
-    /* Pleasant slate-teal background */
-    background-color: #0d9488;
-    /* White text color */
+/* Primary Submit Button */
+.primary-btn {
+    /* Full width across the form */
+    width: 100%;
+    /* Royal blue background */
+    background-color: #2563eb;
+    /* Crisp white text */
     color: #ffffff;
     /* Removes default border */
     border: none;
-    /* Padding matching other action buttons */
-    padding: 10px 14px;
-    /* Clean button font size */
-    font-size: 0.9rem;
-    /* Medium bold text weight */
+    /* Generous click/tap area */
+    padding: 12px 18px;
+    /* Font size */
+    font-size: 1rem;
+    /* Bold weight */
     font-weight: 600;
     /* Rounded corners */
     border-radius: 8px;
-    /* Pointer cursor on hover */
+    /* Hand pointer on hover */
     cursor: pointer;
-    /* Smooth transition */
+    /* Smooth color transition */
     transition: background-color 0.2s;
-    /* Full width inside its flex container */
-    width: 100%;
 }
 
-/* Secondary Button Hover State */
-.secondary-btn:hover {
-    /* Darker teal shade on hover */
-    background-color: #0f766e;
+/* Primary Button Hover Effect */
+.primary-btn:hover {
+    /* Darker blue when hovered */
+    background-color: #1d4ed8;
 }
 
-/* Danger Button: Used for clearing all items or deleting */
-.danger-btn {
-    /* Warm crimson red background */
-    background-color: #ef4444;
-    /* White text color for readability */
-    color: #ffffff;
-    /* Removes default button border */
-    border: none;
-    /* Padding inside danger button */
-    padding: 10px 14px;
-    /* Slightly smaller font for auxiliary button */
-    font-size: 0.9rem;
-    /* Medium bold text weight */
-    font-weight: 600;
-    /* Rounded corners */
-    border-radius: 8px;
-    /* Pointer cursor on hover */
-    cursor: pointer;
-    /* Smooth background color transition on hover */
-    transition: background-color 0.2s;
-    /* Full width inside its container */
-    width: 100%;
-}
-
-/* Danger Button Hover State: Darker red when mouse is hovered */
-.danger-btn:hover {
-    /* Darker crimson red on hover */
-    background-color: #dc2626;
-}
-
-/* Filters Container: Wraps category, status, sound test, and clear buttons */
+/* Filters Container: Holds Search, Category, and Status inputs */
 .filters-container {
-    /* Uses flexbox layout to line up filter inputs horizontally */
+    /* Horizontal flex row */
     display: flex;
-    /* Allows filters to wrap onto a new line on smaller mobile screens */
+    /* Wraps neatly on phones */
     flex-wrap: wrap;
-    /* Space between filter items */
-    gap: 16px;
-    /* Vertically aligns dropdowns and buttons */
-    align-items: flex-end;
-    /* Bottom spacing before counter summary text */
-    margin-bottom: 12px;
+    /* Space between filters */
+    gap: 12px;
+    /* Space before the tools row */
+    margin-bottom: 14px;
 }
 
-/* Individual Filter Item Container */
+/* Individual Filter Item */
 .filter-item {
-    /* Allows filter items to flex and fill space evenly */
+    /* Shares space evenly */
     flex: 1;
-    /* Minimum width to prevent inputs from shrinking too small */
-    min-width: 160px;
-    /* Displays label and select vertically */
+    /* Minimum width before wrapping */
+    min-width: 180px;
+    /* Vertical stack for label + input */
     display: flex;
-    /* Column direction for filter item */
+    /* Column direction */
     flex-direction: column;
 }
 
-/* Filter Item Label */
+/* Search Box gets slightly more room on desktop */
+.search-item {
+    /* Slightly wider flex ratio */
+    flex: 1.4;
+}
+
+/* Filter Labels */
 .filter-item label {
-    /* Smaller text for filter labels */
-    font-size: 0.85rem;
-    /* Semi-bold text */
+    /* Small label size */
+    font-size: 0.82rem;
+    /* Semi-bold weight */
     font-weight: 600;
-    /* Charcoal slate text color */
+    /* Slate text */
     color: #475569;
-    /* Small margin separating label from dropdown */
+    /* Space below label */
     margin-bottom: 4px;
 }
 
-/* Audio Action Wrapper */
-.audio-action {
-    /* Fixed flex basis for audio tester */
-    flex: 0 0 140px;
-}
-
-/* Clear Action Wrapper: Positions the Clear All button */
-.clear-action {
-    /* Fixed flex basis for clear all button */
-    flex: 0 0 140px;
-}
-
-/* Summary Counter: Displays count of filtered / total items */
-.counter-summary {
-    /* Small font size for secondary summary text */
-    font-size: 0.875rem;
-    /* Slate gray color for summary */
-    color: #64748b;
-    /* Semi-bold font for clarity */
-    font-weight: 500;
-}
-
-/* Countdown List Container: Holds all dynamically generated countdown cards */
-.countdown-list {
-    /* Stacks cards vertically */
-    display: flex;
-    /* Column layout for item cards */
-    flex-direction: column;
-    /* Gap spacing between each countdown card */
-    gap: 14px;
-}
-
-/* Empty State Box: Shown when no countdown items exist or match filters */
-.empty-state {
-    /* Centers text inside the empty state message box */
-    text-align: center;
-    /* Generous vertical padding for empty state */
-    padding: 36px 16px;
-    /* Muted gray text color */
-    color: #94a3b8;
-    /* Medium text size */
-    font-size: 1rem;
-    /* Dashed border indicating empty drop area */
-    border: 2px dashed #cbd5e1;
+/* Tools Row: Displays helpful tip and Test Audio / Clear All buttons */
+.tools-row {
+    /* Light gray toolbar strip */
+    background-color: #f8fafc;
+    /* Subtle border */
+    border: 1px solid #e2e8f0;
     /* Rounded corners */
     border-radius: 8px;
-    /* Very light gray background */
-    background-color: #f8fafc;
-}
-
-/* Individual Countdown Card: Main card styling for each academic item */
-.countdown-card {
-    /* Pure white background for each card */
-    background-color: #ffffff;
-    /* Rounded modern corners for cards */
-    border-radius: 10px;
-    /* Crisp border outlining the card */
-    border: 1px solid #e2e8f0;
-    /* Padding inside each countdown card */
-    padding: 16px;
-    /* Smooth transition for hover effects */
-    transition: transform 0.15s, box-shadow 0.15s;
-    /* Thick left indicator border that changes color based on category */
-    border-left: 6px solid #2563eb;
-    /* Flexbox layout to structure internal content */
+    /* Internal padding */
+    padding: 10px 12px;
+    /* Horizontal flex layout */
     display: flex;
-    /* Column direction inside card */
-    flex-direction: column;
-    /* Gap between internal elements */
+    /* Pushes tip left and buttons right */
+    justify-content: space-between;
+    /* Vertically centers tip and buttons */
+    align-items: center;
+    /* Wraps cleanly on small screens */
+    flex-wrap: wrap;
+    /* Gap when wrapped */
     gap: 10px;
 }
 
-/* Card Hover State: Subtle lift effect on mouse hover */
-.countdown-card:hover {
-    /* Slight lift elevation */
-    transform: translateY(-2px);
-    /* Deeper shadow when hovered */
-    box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.08);
+/* Tip text inside tools row */
+.tools-note {
+    /* Small readable text */
+    font-size: 0.82rem;
+    /* Slate gray color */
+    color: #475569;
 }
 
-/* Specific Category Left Border Colors */
-.card-lecture {
-    /* Blue left accent for Lectures */
-    border-left-color: #3b82f6;
-}
-.card-test {
-    /* Amber/Orange left accent for Tests */
-    border-left-color: #f59e0b;
-}
-.card-examination {
-    /* Crimson/Red left accent for Examinations */
-    border-left-color: #ef4444;
-}
-.card-assignment {
-    /* Violet/Purple left accent for Assignment Submissions */
-    border-left-color: #8b5cf6;
-}
-
-/* Card Header: Top row of card containing Category Badge and Status Badge */
-.card-header {
-    /* Flex layout to place badges on opposite ends */
+/* Container for Test Sound and Clear All buttons */
+.tools-buttons {
+    /* Places buttons side by side */
     display: flex;
-    /* Distributes space between category badge and status badge */
-    justify-content: space-between;
-    /* Vertically centers badges */
-    align-items: center;
-    /* Allows wrapping on very narrow screens */
-    flex-wrap: wrap;
-    /* Small gap between badges */
+    /* Space between buttons */
     gap: 8px;
 }
 
-/* Category Badge: Displays whether item is Lecture, Test, Examination, or Assignment */
+/* Secondary Button (Test Audio Chime) */
+.secondary-btn {
+    /* Teal background */
+    background-color: #0d9488;
+    /* White text */
+    color: #ffffff;
+    /* No border */
+    border: none;
+    /* Compact button padding */
+    padding: 8px 14px;
+    /* Font size */
+    font-size: 0.85rem;
+    /* Semi-bold text */
+    font-weight: 600;
+    /* Rounded corners */
+    border-radius: 6px;
+    /* Pointer cursor */
+    cursor: pointer;
+    /* Smooth hover transition */
+    transition: background-color 0.2s;
+}
+
+/* Secondary Button Hover */
+.secondary-btn:hover {
+    /* Darker teal on hover */
+    background-color: #0f766e;
+}
+
+/* Danger Button (Clear All) */
+.danger-btn {
+    /* Crimson red background */
+    background-color: #ef4444;
+    /* White text */
+    color: #ffffff;
+    /* No border */
+    border: none;
+    /* Compact button padding */
+    padding: 8px 14px;
+    /* Font size */
+    font-size: 0.85rem;
+    /* Semi-bold text */
+    font-weight: 600;
+    /* Rounded corners */
+    border-radius: 6px;
+    /* Pointer cursor */
+    cursor: pointer;
+    /* Smooth hover transition */
+    transition: background-color 0.2s;
+}
+
+/* Danger Button Hover */
+.danger-btn:hover {
+    /* Darker red on hover */
+    background-color: #dc2626;
+}
+
+/* Summary Counter text */
+.counter-summary {
+    /* Small label size */
+    font-size: 0.85rem;
+    /* Semi-bold weight */
+    font-weight: 600;
+    /* Muted slate color */
+    color: #64748b;
+}
+
+/* Countdown List Container */
+.countdown-list {
+    /* Vertical stack of cards */
+    display: flex;
+    /* Column direction */
+    flex-direction: column;
+    /* Space between cards */
+    gap: 14px;
+}
+
+/* Empty State Box shown when there are no matching items */
+.empty-state {
+    /* Centers text inside box */
+    text-align: center;
+    /* Generous vertical padding */
+    padding: 40px 18px;
+    /* Muted text color */
+    color: #64748b;
+    /* Dashed border */
+    border: 2px dashed #cbd5e1;
+    /* Rounded corners */
+    border-radius: 10px;
+    /* Very soft gray background */
+    background-color: #f8fafc;
+}
+
+/* Bold title inside empty state */
+.empty-state-title {
+    /* Medium heading size */
+    font-size: 1.05rem;
+    /* Semi-bold */
+    font-weight: 600;
+    /* Darker slate color */
+    color: #334155;
+    /* Space below heading */
+    margin-bottom: 4px;
+}
+
+/* Supporting text inside empty state */
+.empty-state-sub {
+    /* Small readable text */
+    font-size: 0.88rem;
+}
+
+/* Individual Countdown Card */
+.countdown-card {
+    /* Crisp white background */
+    background-color: #ffffff;
+    /* Rounded card corners */
+    border-radius: 10px;
+    /* Thin outer border */
+    border: 1px solid #e2e8f0;
+    /* Thick left accent border (color overridden by category class) */
+    border-left: 6px solid #2563eb;
+    /* Internal card padding */
+    padding: 16px;
+    /* Smooth hover animation */
+    transition: transform 0.15s, box-shadow 0.15s;
+    /* Stacks header, body, timer, and footer cleanly */
+    display: flex;
+    /* Vertical direction */
+    flex-direction: column;
+    /* Space between card sections */
+    gap: 12px;
+}
+
+/* Subtle lift when hovering over a card */
+.countdown-card:hover {
+    /* Slight upward movement */
+    transform: translateY(-2px);
+    /* Soft elevated shadow */
+    box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+}
+
+/* Highlighted border for urgent Starting Soon cards */
+.countdown-card.card-urgent {
+    /* Warm orange outer border to draw attention */
+    border-color: #fdba74;
+    /* Very subtle warm tint */
+    background-color: #fffaf5;
+}
+
+/* Category Left Border Colors */
+.card-lecture {
+    /* Blue for Lectures */
+    border-left-color: #3b82f6;
+}
+.card-test {
+    /* Amber for Tests */
+    border-left-color: #f59e0b;
+}
+.card-examination {
+    /* Red for Examinations */
+    border-left-color: #ef4444;
+}
+.card-assignment {
+    /* Purple for Assignment Submissions */
+    border-left-color: #8b5cf6;
+}
+
+/* Card Header Row: Category pill on left, Status pill on right */
+.card-header {
+    /* Horizontal flex layout */
+    display: flex;
+    /* Opposite ends */
+    justify-content: space-between;
+    /* Vertically centered */
+    align-items: center;
+    /* Wraps on very small screens */
+    flex-wrap: wrap;
+    /* Small gap */
+    gap: 8px;
+}
+
+/* Category Pill Badge */
 .category-badge {
-    /* Small font size for badge */
-    font-size: 0.75rem;
-    /* Bold uppercase text for clean pill look */
+    /* Small uppercase text */
+    font-size: 0.72rem;
+    /* Bold weight */
     font-weight: 700;
-    /* Uppercase transformation */
+    /* Uppercase */
     text-transform: uppercase;
-    /* Letter spacing for readability */
+    /* Letter spacing */
     letter-spacing: 0.05em;
-    /* Padding inside badge pill */
+    /* Pill padding */
     padding: 4px 10px;
-    /* Fully rounded pill corners */
+    /* Fully rounded pill */
     border-radius: 9999px;
 }
 
-/* Lecture Badge Color Style */
+/* Category Badge Colors */
 .badge-lecture {
     /* Light blue background */
     background-color: #eff6ff;
     /* Deep blue text */
     color: #1d4ed8;
-    /* Blue outline */
+    /* Blue border */
     border: 1px solid #bfdbfe;
 }
-
-/* Test Badge Color Style */
 .badge-test {
     /* Light amber background */
     background-color: #fffbeb;
     /* Deep amber text */
     color: #b45309;
-    /* Amber outline */
+    /* Amber border */
     border: 1px solid #fde68a;
 }
-
-/* Examination Badge Color Style */
 .badge-examination {
-    /* Light rose/red background */
+    /* Light red background */
     background-color: #fef2f2;
     /* Deep red text */
     color: #b91c1c;
-    /* Red outline */
+    /* Red border */
     border: 1px solid #fecaca;
 }
-
-/* Assignment Badge Color Style */
 .badge-assignment {
     /* Light purple background */
     background-color: #f5f3ff;
-    /* Deep violet text */
+    /* Deep purple text */
     color: #6d28d9;
-    /* Violet outline */
+    /* Purple border */
     border: 1px solid #ddd6fe;
 }
 
-/* Status Badge: Displays "Upcoming", "Starting Soon", or "Passed" */
+/* Status Pill Badge */
 .status-badge {
-    /* Small font size for status pill */
+    /* Small text */
     font-size: 0.75rem;
-    /* Semi-bold weight */
+    /* Semi-bold */
     font-weight: 600;
-    /* Padding inside pill */
+    /* Pill padding */
     padding: 4px 10px;
-    /* Fully rounded pill shape */
+    /* Fully rounded pill */
     border-radius: 9999px;
 }
 
-/* Status: Upcoming Style */
+/* Status Colors */
 .status-upcoming {
-    /* Light emerald green background */
+    /* Soft green background */
     background-color: #ecfdf5;
     /* Dark green text */
     color: #047857;
-    /* Emerald outline */
+    /* Green border */
     border: 1px solid #a7f3d0;
 }
-
-/* Status: Starting Soon Style (< 30 minutes away) */
 .status-soon {
-    /* Light orange background */
+    /* Soft orange background */
     background-color: #fff7ed;
-    /* Dark orange text */
+    /* Deep orange text */
     color: #c2410c;
-    /* Orange outline */
+    /* Orange border */
     border: 1px solid #fed7aa;
 }
-
-/* Status: Passed Style (Target time already elapsed) */
 .status-passed {
     /* Light gray background */
     background-color: #f1f5f9;
     /* Slate gray text */
     color: #64748b;
-    /* Gray outline */
+    /* Gray border */
     border: 1px solid #cbd5e1;
 }
 
-/* Card Body: Contains title, venue, and date details */
+/* Card Body: Holds Title, Venue, and Scheduled Date/Time */
 .card-body {
-    /* Stacks title and details */
+    /* Stacks details vertically */
     display: flex;
     /* Column direction */
     flex-direction: column;
-    /* Small gap between details */
+    /* Small gap between lines */
     gap: 4px;
 }
 
-/* Card Title: Course name and code */
+/* Card Title */
 .card-title {
-    /* Strong font size for event name */
+    /* Prominent title size */
     font-size: 1.15rem;
     /* Bold weight */
     font-weight: 700;
-    /* Dark charcoal color */
+    /* Dark slate text */
     color: #0f172a;
 }
 
-/* Card Venue: Location or Zoom link */
-.card-venue {
-    /* Small font size for secondary detail */
+/* Card Metadata Lines (Venue and Date/Time) */
+.card-meta {
+    /* Clean small font */
     font-size: 0.875rem;
-    /* Slate gray color */
+    /* Slate text */
     color: #475569;
 }
 
-/* Card Date and Time text */
-.card-datetime {
-    /* Small font size */
-    font-size: 0.875rem;
-    /* Muted slate color */
-    color: #64748b;
-    /* Medium font weight */
-    font-weight: 500;
-}
-
-/* Card Countdown Display: Shows the live ticking timer (Days, Hours, Minutes, Seconds) */
-.card-timer-container {
-    /* Very light gray background highlighting the timer box */
+/* Digital 4-Box Countdown Grid: Displays Days, Hours, Minutes, Seconds neatly */
+.countdown-boxes {
+    /* Uses CSS Grid for 4 equal timer boxes */
+    display: grid;
+    /* 4 equal columns */
+    grid-template-columns: repeat(4, 1fr);
+    /* Space between timer boxes */
+    gap: 8px;
+    /* Soft gray container background */
     background-color: #f8fafc;
-    /* Rounded corners for the countdown display */
+    /* Rounded container */
     border-radius: 8px;
-    /* Internal padding inside timer box */
+    /* Padding around the 4 boxes */
     padding: 10px;
-    /* Subtle border around timer */
+    /* Thin border */
     border: 1px solid #e2e8f0;
-    /* Centers timer text */
+}
+
+/* Individual Time Unit Box (e.g. Days or Hours) */
+.time-box {
+    /* White inner box */
+    background-color: #ffffff;
+    /* Subtle border */
+    border: 1px solid #e2e8f0;
+    /* Rounded corners */
+    border-radius: 6px;
+    /* Internal padding */
+    padding: 8px 4px;
+    /* Centers number and unit label */
     text-align: center;
-    /* Vertical margin separating timer from buttons */
-    margin: 4px 0;
-}
-
-/* Timer Value Text: Monospace font ensures digits do not wobble as numbers change */
-.timer-value {
-    /* Monospace font so each number has equal width */
-    font-family: "Courier New", Courier, monospace;
-    /* Prominent large font size for the countdown */
-    font-size: 1.35rem;
-    /* Extra bold weight */
-    font-weight: 700;
-    /* Deep navy text */
-    color: #1e3a8a;
-    /* Letter spacing for clean readability */
-    letter-spacing: 0.05em;
-}
-
-/* Passed Timer Value Styling */
-.timer-passed {
-    /* Muted gray color when event has elapsed */
-    color: #94a3b8;
-    /* Slightly smaller font for passed note */
-    font-size: 1.1rem;
-}
-
-/* Card Footer: Contains delete button aligned to the right */
-.card-footer {
-    /* Flexbox layout to align delete button */
+    /* Stacks number over unit label */
     display: flex;
-    /* Pushes button to right edge */
-    justify-content: flex-end;
+    /* Vertical direction */
+    flex-direction: column;
 }
 
-/* Delete Item Button: Red outline button for deleting individual countdowns */
-.delete-item-btn {
-    /* Transparent background initially */
-    background-color: transparent;
-    /* Red text matching danger tone */
-    color: #ef4444;
-    /* Red outline border */
-    border: 1px solid #ef4444;
-    /* Compact padding */
-    padding: 6px 12px;
-    /* Small text size */
-    font-size: 0.8rem;
+/* Large Digital Number inside each time box */
+.time-num {
+    /* Monospace font prevents numbers from shifting width as they tick */
+    font-family: "Courier New", Courier, monospace;
+    /* Large readable digits */
+    font-size: 1.35rem;
+    /* Extra bold */
+    font-weight: 700;
+    /* Deep navy color */
+    color: #1e3a8a;
+    /* Tighter line height */
+    line-height: 1.2;
+}
+
+/* Unit Label below each time number (DAYS, HRS, MIN, SEC) */
+.time-unit {
+    /* Very small uppercase label */
+    font-size: 0.68rem;
+    /* Semi-bold */
+    font-weight: 700;
+    /* Muted gray */
+    color: #64748b;
+    /* Uppercase */
+    text-transform: uppercase;
+    /* Slight letter spacing */
+    letter-spacing: 0.05em;
+    /* Small space above label */
+    margin-top: 2px;
+}
+
+/* Passed Banner shown instead of 4 boxes when an event has elapsed */
+.passed-banner {
+    /* Soft gray background */
+    background-color: #f1f5f9;
+    /* Muted text */
+    color: #64748b;
+    /* Centered text */
+    text-align: center;
+    /* Padding */
+    padding: 12px;
+    /* Rounded corners */
+    border-radius: 8px;
+    /* Semi-bold weight */
+    font-weight: 600;
+    /* Medium text size */
+    font-size: 0.95rem;
+    /* Subtle border */
+    border: 1px solid #e2e8f0;
+}
+
+/* Card Footer: Holds Set Phone Alarm button and Delete button */
+.card-footer {
+    /* Horizontal flex layout */
+    display: flex;
+    /* Pushes buttons to the right edge */
+    justify-content: flex-end;
+    /* Wraps cleanly on tiny screens */
+    flex-wrap: wrap;
+    /* Space between action buttons */
+    gap: 8px;
+}
+
+/* Set Phone Alarm (.ics) Button */
+.alarm-item-btn {
+    /* Soft blue background */
+    background-color: #eff6ff;
+    /* Royal blue text */
+    color: #1d4ed8;
+    /* Blue outline border */
+    border: 1px solid #93c5fd;
+    /* Comfortable padding */
+    padding: 7px 14px;
+    /* Font size */
+    font-size: 0.82rem;
     /* Semi-bold text */
     font-weight: 600;
-    /* Rounded button corners */
+    /* Rounded corners */
     border-radius: 6px;
-    /* Pointer cursor on hover */
+    /* Pointer cursor */
     cursor: pointer;
-    /* Smooth color transition on hover */
+    /* Smooth hover transition */
     transition: all 0.2s;
 }
 
-/* Delete Item Button Hover State */
-.delete-item-btn:hover {
-    /* Fills button with red on hover */
-    background-color: #ef4444;
-    /* Turns text white for high contrast */
+/* Set Phone Alarm Button Hover */
+.alarm-item-btn:hover {
+    /* Solid blue fill on hover */
+    background-color: #2563eb;
+    /* White text on hover */
     color: #ffffff;
+    /* Matching blue border */
+    border-color: #2563eb;
 }
 
-/* Footer Section: Small copyright and tech stack note at bottom */
+/* Delete Item Button */
+.delete-item-btn {
+    /* Transparent background */
+    background-color: transparent;
+    /* Red text */
+    color: #ef4444;
+    /* Red outline border */
+    border: 1px solid #fca5a5;
+    /* Comfortable padding */
+    padding: 7px 14px;
+    /* Font size */
+    font-size: 0.82rem;
+    /* Semi-bold text */
+    font-weight: 600;
+    /* Rounded corners */
+    border-radius: 6px;
+    /* Pointer cursor */
+    cursor: pointer;
+    /* Smooth hover transition */
+    transition: all 0.2s;
+}
+
+/* Delete Item Button Hover */
+.delete-item-btn:hover {
+    /* Solid red fill on hover */
+    background-color: #ef4444;
+    /* White text */
+    color: #ffffff;
+    /* Matching red border */
+    border-color: #ef4444;
+}
+
+/* Footer Section */
 .app-footer {
     /* Centers footer text */
     text-align: center;
-    /* Top margin to separate from content */
-    margin-top: 30px;
-    /* Bottom margin */
-    margin-bottom: 20px;
-    /* Small footer text */
-    font-size: 0.8rem;
+    /* Top margin */
+    margin-top: 12px;
+    /* Small muted text */
+    font-size: 0.82rem;
     /* Slate gray color */
     color: #94a3b8;
+    /* Horizontal padding */
+    padding: 0 16px;
 }
 
-/* Mobile Responsive Adjustments for screen widths below 600px */
-@media (max-width: 600px) {
-    /* Adjusts page body padding on smaller mobile screens */
-    body {
-        /* Reduces horizontal and vertical padding on phones */
-        padding: 14px 10px;
-    }
-
-    /* Scales down main header title for mobile viewports */
+/* Mobile Responsive Adjustments for phones and small tablets */
+@media (max-width: 640px) {
+    /* Shrinks hero title slightly on mobile */
     .main-title {
-        /* Compact heading size for mobile screens */
-        font-size: 1.5rem;
+        /* Compact mobile heading */
+        font-size: 1.55rem;
     }
 
-    /* Forces form columns to take full width on phone screens */
+    /* Changes stats grid from 4 columns to 2x2 grid on phones */
+    .stats-grid {
+        /* Two columns on small screens */
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Forces form fields to stack 100% wide on mobile */
     .half-width {
-        /* Full width for mobile rows */
+        /* Full width on phones */
         min-width: 100%;
     }
 
-    /* Filters wrap and take full width on phone screens */
+    /* Forces filter fields to stack 100% wide on mobile */
     .filter-item {
-        /* Full width for each filter control on mobile */
+        /* Full width on phones */
         min-width: 100%;
     }
 
-    /* Audio action button takes full width on mobile */
-    .audio-action {
-        /* Full width on phone */
+    /* Stacks tools buttons cleanly on mobile */
+    .tools-buttons {
+        /* Full width button row */
         width: 100%;
     }
 
-    /* Primary and danger buttons stretch to full width on mobile */
-    .clear-action {
-        /* Full width for clear all button container */
-        width: 100%;
+    /* Makes tool buttons share width evenly on mobile */
+    .tools-buttons button {
+        /* Equal width on phones */
+        flex: 1;
+    }
+
+    /* Makes card footer buttons stretch nicely on mobile */
+    .card-footer button {
+        /* Equal width action buttons on phones */
+        flex: 1;
     }
 }

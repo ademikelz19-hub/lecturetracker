@@ -12,14 +12,12 @@ A simple, beginner-friendly academic countdown web application built strictly wi
    - 🔴 **Examination**: Red accent styling and badge.
    - 🟣 **Assignment Submission**: Purple accent styling and badge for homework/project due dates.
 
-2. **Real-Time Live Countdown & Audio Alert**:
-   - Calculates time remaining down to the exact second (`Days`, `Hours`, `Minutes`, `Seconds`) using `setInterval()` updating every 1000ms.
-   - **Audible Notification Alert**: Automatically plays a clean, synthesized two-tone bell chime using the browser's native **Web Audio API** (no external audio files needed) the instant a countdown reaches zero.
-   - **🔊 Test Sound Button**: Allows students and lecturers to preview the audio alert on demand.
-   - Status indicators:
-     - 🟢 **Upcoming**: Normal scheduled events/deadlines in the future.
-     - 🟠 **Starting Soon**: Events starting or due within the next 30 minutes (< 30m).
-     - ⚪ **Passed**: Events or deadlines whose scheduled time has elapsed.
+2. **Real-Time Live Countdown, Audio Alert & Phone Calendar Alarm (`.ics`)**:
+   - Calculates time remaining down to the exact second (`Days`, `Hrs`, `Min`, `Sec`) in a clean 4-box digital display using `setInterval()` updating every 1000ms.
+   - **Set Phone Alarm (`.ics`)**: Every active card has a **"Set Phone Alarm"** button that generates a standard iCalendar (`.ics`) file with two built-in `VALARM` triggers (30 minutes before and at exact start/due time) so students can save the alert to their Android or iPhone native Calendar app—working even when the browser is closed or offline.
+   - **Audible Notification Alert**: Automatically plays a clean, synthesized two-tone bell chime using the browser's native **Web Audio API** (no external audio files needed) the instant a countdown reaches zero while the tab is open.
+   - **Test Audio Chime Button**: Allows students and lecturers to preview the audio alert on demand.
+   - **Overview Stats Bar**: Live summary cards showing Total, Upcoming, Starting Soon (< 30m), and Passed items at a glance.
 
 3. **Filtering & Searching**:
    - Filter by **Category**: All Categories, Lectures Only, Tests Only, Examinations Only, Assignments Only.

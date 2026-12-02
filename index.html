@@ -1,192 +1,244 @@
 <!DOCTYPE html>
-<!-- This declares the document type as standard modern HTML5 so web browsers render it correctly -->
+<!-- Declares the document type as HTML5 so modern browsers render the page in standard mode -->
 <html lang="en">
-<!-- The root element of the HTML page, setting the primary language to English -->
+<!-- Root HTML element with language set to English for accessibility and screen readers -->
 <head>
-    <!-- The head section contains metadata, title, and links to stylesheets for the browser -->
+    <!-- Head section holds page metadata, title, and stylesheet links -->
     <meta charset="UTF-8">
-    <!-- Sets character encoding to UTF-8 so international letters, numbers, and symbols display properly -->
+    <!-- Sets UTF-8 character encoding so all letters, symbols, and emojis display properly -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Ensures proper scaling and responsive rendering on mobile devices and desktop screens -->
+    <!-- Makes the layout responsive and properly scaled on phones, tablets, and laptops -->
     <title>Academic Countdown Tracker</title>
-    <!-- The title displayed on the browser tab for this academic web application -->
+    <!-- Sets the title shown in the browser tab -->
     <link rel="stylesheet" href="style.css">
-    <!-- Links this HTML document to our external stylesheet (style.css) for clean styling -->
+    <!-- Links our external CSS file (style.css) to style every element on this page -->
 </head>
-<!-- The body contains all visible UI elements shown to the student on the webpage -->
+<!-- Body element holds all visible content displayed to the user -->
 <body>
 
-    <!-- Main wrapper container that centers the entire application on the screen -->
-    <div class="app-container">
-
-        <!-- Header section with the main title and brief description of the tracker -->
-        <header class="app-header">
-            <!-- Main heading displaying the application title -->
+    <!-- Top hero banner giving the app a clean, modern academic look -->
+    <header class="hero-header">
+        <!-- Inner container to keep header text aligned with the main page width -->
+        <div class="hero-inner">
+            <!-- Small pill label identifying the project type -->
+            <span class="hero-badge">Student Time Management Tool</span>
+            <!-- Main application title -->
             <h1 class="main-title">Academic Countdown Tracker</h1>
-            <!-- Subtitle explaining the purpose: tracking lectures, tests, exams, and assignment deadlines -->
-            <p class="subtitle">Keep track of your Lectures, Tests, Examinations, and Assignment Deadlines with live countdowns & audio alerts</p>
-        </header>
+            <!-- Clear subtitle explaining what the app tracks and how it alerts the user -->
+            <p class="subtitle">Track Lectures, Tests, Examinations &amp; Assignment Deadlines with live countdowns, audio chimes, and phone calendar alarms.</p>
+        </div>
+    </header>
 
-        <!-- Section 1: Form container where students can enter and add a new academic event -->
-        <section class="form-section">
-            <!-- Section title for the add item form -->
-            <h2 class="section-title">Add New Academic Event / Deadline</h2>
+    <!-- Main wrapper container centering the entire dashboard on desktop and mobile -->
+    <main class="app-container">
 
-            <!-- The HTML form element capturing user inputs for new events -->
-            <form id="trackerForm">
+        <!-- Quick overview dashboard showing live counts of total, upcoming, urgent, and passed items -->
+        <section class="stats-grid" aria-label="Schedule Summary">
+            <!-- Stat Card 1: Total saved events -->
+            <div class="stat-card stat-total">
+                <!-- Large number updated dynamically by JavaScript -->
+                <span id="statTotal" class="stat-number">0</span>
+                <!-- Descriptive label under the number -->
+                <span class="stat-label">Total Items</span>
+            </div>
+            <!-- Stat Card 2: Upcoming events -->
+            <div class="stat-card stat-upcoming">
+                <!-- Large number showing upcoming items -->
+                <span id="statUpcoming" class="stat-number">0</span>
+                <!-- Descriptive label under the number -->
+                <span class="stat-label">Upcoming</span>
+            </div>
+            <!-- Stat Card 3: Urgent items starting within 30 minutes -->
+            <div class="stat-card stat-soon">
+                <!-- Large number showing starting soon items -->
+                <span id="statSoon" class="stat-number">0</span>
+                <!-- Descriptive label under the number -->
+                <span class="stat-label">Starting Soon</span>
+            </div>
+            <!-- Stat Card 4: Passed events -->
+            <div class="stat-card stat-passed">
+                <!-- Large number showing passed items -->
+                <span id="statPassed" class="stat-number">0</span>
+                <!-- Descriptive label under the number -->
+                <span class="stat-label">Passed</span>
+            </div>
+        </section>
 
-                <!-- Input group for selecting the academic category -->
-                <div class="form-group">
-                    <!-- Label for the category selection dropdown -->
-                    <label for="categoryInput">Category *</label>
-                    <!-- Dropdown selector offering Lecture, Test, Examination, and Assignment options -->
-                    <select id="categoryInput" required>
-                        <!-- Default placeholder option directing the user to choose -->
-                        <option value="">-- Select Category --</option>
-                        <!-- Option for Lecture events -->
-                        <option value="Lecture">Lecture</option>
-                        <!-- Option for Test events -->
-                        <option value="Test">Test</option>
-                        <!-- Option for Examination events -->
-                        <option value="Examination">Examination</option>
-                        <!-- Option for Assignment Submission Deadline -->
-                        <option value="Assignment">Assignment Submission</option>
-                    </select>
-                </div>
+        <!-- Toast notification bar used to show friendly feedback messages without blocking popups -->
+        <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
-                <!-- Input group for entering the course code or event title -->
-                <div class="form-group">
-                    <!-- Label for the course/event title input field -->
-                    <label for="titleInput">Course Code / Assignment Title *</label>
-                    <!-- Text input for student to type course name e.g. CSC 201 - Assignment 1 -->
-                    <input type="text" id="titleInput" placeholder="e.g. CSC 201 - Assignment 1 or Midterm Test" required>
-                </div>
+        <!-- Section 1: Form card where students add a new academic event or deadline -->
+        <section class="card-panel form-section">
+            <!-- Header row inside the form card -->
+            <div class="panel-header">
+                <!-- Section heading -->
+                <h2 class="section-title">Add New Event or Deadline</h2>
+                <!-- Short helper note explaining persistence -->
+                <p class="panel-hint">Saved automatically in your browser. Tap "Set Phone Alarm" on any card to add it to your phone's calendar.</p>
+            </div>
 
-                <!-- Input group for optional venue or extra notes -->
-                <div class="form-group">
-                    <!-- Label for the optional venue or note field -->
-                    <label for="venueInput">Venue / Submission Portal / Notes (Optional)</label>
-                    <!-- Text input for venue location, classroom, or submission portal link -->
-                    <input type="text" id="venueInput" placeholder="e.g. Hall B, Canvas, Google Classroom, or Zoom">
-                </div>
+            <!-- Form element capturing all user inputs -->
+            <form id="trackerForm" novalidate>
 
-                <!-- Row container to place Date and Time inputs side by side neatly -->
+                <!-- Two-column row for Category and Course/Assignment Title -->
                 <div class="form-row">
-
-                    <!-- Input group for the event date or submission deadline date -->
+                    <!-- Input group for selecting the academic category -->
                     <div class="form-group half-width">
-                        <!-- Label for the date picker input -->
-                        <label for="dateInput">Date / Due Date *</label>
-                        <!-- HTML5 date picker input element -->
+                        <!-- Accessible label for category dropdown -->
+                        <label for="categoryInput">Category <span class="required-star">*</span></label>
+                        <!-- Dropdown menu with the four supported academic categories -->
+                        <select id="categoryInput" required>
+                            <!-- Default prompt option -->
+                            <option value="">-- Select Category --</option>
+                            <!-- Lecture option -->
+                            <option value="Lecture">Lecture</option>
+                            <!-- Test option -->
+                            <option value="Test">Test</option>
+                            <!-- Examination option -->
+                            <option value="Examination">Examination</option>
+                            <!-- Assignment submission deadline option -->
+                            <option value="Assignment">Assignment Submission</option>
+                        </select>
+                    </div>
+
+                    <!-- Input group for course code or assignment title -->
+                    <div class="form-group half-width">
+                        <!-- Accessible label for title input -->
+                        <label for="titleInput">Course Code / Event Title <span class="required-star">*</span></label>
+                        <!-- Text box for typing the course name and event -->
+                        <input type="text" id="titleInput" placeholder="e.g. CSC 201 - Midterm Test" required>
+                    </div>
+                </div>
+
+                <!-- Input group for optional venue, submission portal, or notes -->
+                <div class="form-group">
+                    <!-- Accessible label for optional venue field -->
+                    <label for="venueInput">Venue / Submission Portal / Notes <span class="optional-tag">(Optional)</span></label>
+                    <!-- Text box for classroom, Zoom link, or Canvas/Google Classroom -->
+                    <input type="text" id="venueInput" placeholder="e.g. Lecture Hall B, Zoom, or Google Classroom">
+                </div>
+
+                <!-- Two-column row for Date and Time -->
+                <div class="form-row">
+                    <!-- Input group for event date -->
+                    <div class="form-group half-width">
+                        <!-- Accessible label for date input -->
+                        <label for="dateInput">Date / Due Date <span class="required-star">*</span></label>
+                        <!-- HTML5 date picker -->
                         <input type="date" id="dateInput" required>
                     </div>
 
-                    <!-- Input group for the event start time or submission deadline time -->
+                    <!-- Input group for event start or due time -->
                     <div class="form-group half-width">
-                        <!-- Label for the time picker input -->
-                        <label for="timeInput">Time / Due Time *</label>
-                        <!-- HTML5 time picker input element -->
+                        <!-- Accessible label for time input -->
+                        <label for="timeInput">Start Time / Due Time <span class="required-star">*</span></label>
+                        <!-- HTML5 time picker -->
                         <input type="time" id="timeInput" required>
                     </div>
-
                 </div>
 
-                <!-- Container to display validation error messages if required fields are missing -->
-                <div id="formErrorMessage" class="error-message"></div>
+                <!-- Validation error box displayed if required fields are missing -->
+                <div id="formErrorMessage" class="error-message" role="alert"></div>
 
-                <!-- Submit button that triggers saving the new academic countdown item -->
-                <button type="submit" id="submitBtn" class="primary-btn">Add Countdown Item</button>
+                <!-- Primary submit button to add the new countdown item -->
+                <button type="submit" id="submitBtn" class="primary-btn">+ Add Countdown Item</button>
 
             </form>
         </section>
 
-        <!-- Section 2: Controls for filtering and managing items -->
-        <section class="controls-section">
-            <!-- Section title for filtering and management -->
-            <h2 class="section-title">Filter & Search Events</h2>
+        <!-- Section 2: Filter, search, audio test, and clear controls -->
+        <section class="card-panel controls-section">
+            <!-- Header row inside controls panel -->
+            <div class="panel-header">
+                <!-- Section heading -->
+                <h2 class="section-title">Filter, Search &amp; Tools</h2>
+                <!-- Live summary text showing how many items match the current filters -->
+                <span id="counterSummary" class="counter-summary">Showing 0 of 0 event(s)</span>
+            </div>
 
-            <!-- Container for filter dropdown controls -->
+            <!-- Grid/flex container holding search box, dropdown filters, and action buttons -->
             <div class="filters-container">
 
-                <!-- Filter group for selecting which category to display -->
+                <!-- Search input group to filter by course name or venue -->
+                <div class="filter-item search-item">
+                    <!-- Label for search box -->
+                    <label for="searchInput">Search Course / Title</label>
+                    <!-- Text input for keyword filtering -->
+                    <input type="text" id="searchInput" placeholder="Type course code or title...">
+                </div>
+
+                <!-- Category dropdown filter group -->
                 <div class="filter-item">
-                    <!-- Label for the category filter -->
-                    <label for="categoryFilter">Category:</label>
-                    <!-- Dropdown for filtering list by category -->
+                    <!-- Label for category filter -->
+                    <label for="categoryFilter">Category</label>
+                    <!-- Dropdown to filter by event type -->
                     <select id="categoryFilter">
-                        <!-- Shows all categories without filtering -->
+                        <!-- Show all categories -->
                         <option value="All">All Categories</option>
-                        <!-- Filters and shows only Lectures -->
+                        <!-- Show only Lectures -->
                         <option value="Lecture">Lectures Only</option>
-                        <!-- Filters and shows only Tests -->
+                        <!-- Show only Tests -->
                         <option value="Test">Tests Only</option>
-                        <!-- Filters and shows only Examinations -->
+                        <!-- Show only Examinations -->
                         <option value="Examination">Examinations Only</option>
-                        <!-- Filters and shows only Assignment Submissions -->
+                        <!-- Show only Assignment Submissions -->
                         <option value="Assignment">Assignments Only</option>
                     </select>
                 </div>
 
-                <!-- Filter group for selecting time status (Upcoming, Soon, Passed) -->
+                <!-- Status dropdown filter group -->
                 <div class="filter-item">
-                    <!-- Label for the time status filter -->
-                    <label for="statusFilter">Status:</label>
-                    <!-- Dropdown for filtering list by time status -->
+                    <!-- Label for status filter -->
+                    <label for="statusFilter">Status</label>
+                    <!-- Dropdown to filter by time status -->
                     <select id="statusFilter">
-                        <!-- Shows all items regardless of time status -->
+                        <!-- Show all statuses -->
                         <option value="All">All Statuses</option>
-                        <!-- Filters and shows only items that have not yet occurred -->
+                        <!-- Show only Upcoming items -->
                         <option value="Upcoming">Upcoming Only</option>
-                        <!-- Filters and shows only events starting within 30 minutes -->
-                        <option value="Starting Soon">Starting Soon Only (< 30m)</option>
-                        <!-- Filters and shows only events whose start time has passed -->
-                        <option value="Passed">Passed / Due Date Elapsed</option>
+                        <!-- Show only items starting within 30 minutes -->
+                        <option value="Starting Soon">Starting Soon (&lt; 30m)</option>
+                        <!-- Show only Passed items -->
+                        <option value="Passed">Passed / Elapsed</option>
                     </select>
                 </div>
 
-                <!-- Audio alert test button container -->
-                <div class="filter-item audio-action">
-                    <!-- Label for audio alert tester -->
-                    <label>Audio Alert:</label>
-                    <!-- Button allowing user to test the notification sound -->
-                    <button type="button" id="testSoundBtn" class="secondary-btn">🔊 Test Sound</button>
-                </div>
-
-                <!-- Action button to wipe/clear all saved items with confirmation -->
-                <div class="filter-item clear-action">
-                    <!-- Label placeholder for proper alignment with other inputs -->
-                    <label>&nbsp;</label>
-                    <!-- Button to clear all records from localStorage -->
-                    <button type="button" id="clearAllBtn" class="danger-btn">Clear All Items</button>
-                </div>
-
             </div>
 
-            <!-- Summary counter showing how many items are currently displayed -->
-            <div id="counterSummary" class="counter-summary">Total Items: 0</div>
-
+            <!-- Secondary toolbar row for utility buttons (Test Sound and Clear All) -->
+            <div class="tools-row">
+                <!-- Helpful explanation of how phone alarms and browser chimes work -->
+                <p class="tools-note">Tip: Browser sound plays when this tab is open. Use <strong>Set Phone Alarm</strong> on any card to alert your phone even when closed.</p>
+                <!-- Button group aligned neatly -->
+                <div class="tools-buttons">
+                    <!-- Button to preview the browser chime sound -->
+                    <button type="button" id="testSoundBtn" class="secondary-btn">Test Audio Chime</button>
+                    <!-- Button to remove all saved items after confirmation -->
+                    <button type="button" id="clearAllBtn" class="danger-btn">Clear All</button>
+                </div>
+            </div>
         </section>
 
-        <!-- Section 3: The dynamic list where countdown cards are rendered -->
-        <section class="list-section">
-            <!-- Section title for active countdown items -->
-            <h2 class="section-title">Active Academic Countdowns & Deadlines</h2>
+        <!-- Section 3: List container where live countdown cards are rendered -->
+        <section class="card-panel list-section">
+            <!-- Section heading -->
+            <h2 class="section-title">Your Academic Countdowns</h2>
 
-            <!-- Container element dynamically populated by JavaScript -->
+            <!-- Container dynamically populated by JavaScript every second -->
             <div id="countdownList" class="countdown-list">
-                <!-- Javascript will inject event countdown cards or an empty state message here -->
+                <!-- Countdown cards or an empty-state guide will be inserted here -->
             </div>
         </section>
 
-        <!-- Footer section acknowledging the student project and persistent storage -->
-        <footer class="app-footer">
-            <!-- Informational message for lecturers and students -->
-            <p>Academic Countdown Tracker &bull; Built with Pure HTML, CSS & Vanilla JavaScript &bull; Saves in LocalStorage &bull; Live Audio Alerts</p>
-        </footer>
+    </main>
 
-    </div>
+    <!-- Footer acknowledging the tech stack and offline storage -->
+    <footer class="app-footer">
+        <!-- Footer text -->
+        <p>Academic Countdown Tracker &bull; Plain HTML, CSS &amp; Vanilla JavaScript &bull; Saved Locally on Your Device</p>
+    </footer>
 
-    <!-- Links our JavaScript file (app.js) to execute application logic after HTML has loaded -->
+    <!-- Loads our vanilla JavaScript file after all HTML elements are in the DOM -->
     <script src="app.js"></script>
 </body>
 </html>
