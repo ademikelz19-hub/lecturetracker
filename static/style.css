@@ -176,6 +176,66 @@ body {
     letter-spacing: 0.04em;
 }
 
+/* Continuous Alarm Banner: Shown at top in bright red when an event hits 00:00:00 */
+.alarm-banner {
+    /* Hidden by default until an active alarm starts ringing */
+    display: none;
+    /* Urgent crimson red background */
+    background-color: #dc2626;
+    /* High-contrast white text */
+    color: #ffffff;
+    /* Internal spacing */
+    padding: 14px 16px;
+    /* Rounded corners */
+    border-radius: 10px;
+    /* Space below banner */
+    margin-bottom: 16px;
+    /* Prominent shadow so user notices immediately */
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+    /* Aligns message on the left and Stop button on the right */
+    justify-content: space-between;
+    /* Vertically centers text and button */
+    align-items: center;
+    /* Wraps cleanly on narrow phones */
+    flex-wrap: wrap;
+    /* Gap when wrapped */
+    gap: 10px;
+}
+
+/* Text inside the ringing alarm banner */
+.alarm-banner-text {
+    /* Bold prominent font */
+    font-size: 1rem;
+    /* Bold weight */
+    font-weight: 700;
+}
+
+/* Stop Alarm Button inside the ringing alarm banner */
+.stop-alarm-btn {
+    /* Crisp white background for instant contrast against red */
+    background-color: #ffffff;
+    /* Dark red text */
+    color: #b91c1c;
+    /* No border */
+    border: none;
+    /* Comfortable tap padding */
+    padding: 8px 18px;
+    /* Bold button label */
+    font-size: 0.9rem;
+    /* Extra bold */
+    font-weight: 700;
+    /* Rounded corners */
+    border-radius: 6px;
+    /* Pointer cursor */
+    cursor: pointer;
+}
+
+/* Stop Alarm Button Hover State */
+.stop-alarm-btn:hover {
+    /* Slight off-white tint on hover */
+    background-color: #fee2e2;
+}
+
 /* Toast Notification Banner: Friendly feedback when adding items or downloading phone alarms */
 .toast-banner {
     /* Hidden by default until JavaScript shows it */

@@ -64,6 +64,14 @@
             </div>
         </section>
 
+        <!-- Urgent Alarm Banner shown when a countdown reaches zero and rings continuously -->
+        <div id="alarmBanner" class="alarm-banner" role="alert">
+            <!-- Displays which event's alarm is currently ringing -->
+            <span id="alarmBannerText" class="alarm-banner-text">ALARM RINGING!</span>
+            <!-- Button allowing the student to silence the continuous alarm -->
+            <button type="button" id="stopAlarmBtn" class="stop-alarm-btn">Stop Alarm</button>
+        </div>
+
         <!-- Toast notification bar used to show friendly feedback messages without blocking popups -->
         <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 

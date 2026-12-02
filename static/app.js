@@ -13,6 +13,9 @@ var toastTimeoutId = null;
 // Global Audio Context: Shared Web Audio API object unlocked on user tap (required for iPhone Safari)
 var sharedAudioContext = null;
 
+// Global Alarm Loop ID: Holds the setInterval ID for continuous alarm ringing until stopped
+var alarmLoopId = null;
+
 // DOM Element: Reference to the form used to add new academic events
 var trackerForm = document.getElementById("trackerForm");
 
@@ -36,6 +39,15 @@ var formErrorMessage = document.getElementById("formErrorMessage");
 
 // DOM Element: Reference to the green toast notification banner at the top
 var toastBanner = document.getElementById("toastBanner");
+
+// DOM Element: Reference to the red continuous alarm banner at the top
+var alarmBanner = document.getElementById("alarmBanner");
+
+// DOM Element: Reference to the text inside the red alarm banner
+var alarmBannerText = document.getElementById("alarmBannerText");
+
+// DOM Element: Reference to the Stop Alarm button inside the red alarm banner
+var stopAlarmBtn = document.getElementById("stopAlarmBtn");
 
 // DOM Element: Reference to the search box for filtering by course or title
 var searchInput = document.getElementById("searchInput");
@@ -197,6 +209,43 @@ function playNotificationSound() {
         // Logs error to console without crashing the app if audio is blocked
         console.log("Audio notification error:", error);
     }
+}
+
+// ==============================================================================
+// FUNCTION: startContinuousAlarm
+// WHAT IT DOES: Starts a repeating alarm loop and shows the red Stop Alarm banner
+// WHY IT IS NEEDED: Rings continuously until the student clicks Stop Alarm
+// ==============================================================================
+function startContinuousAlarm(eventTitle, categoryName) {
+    // Plays the 3-beep alarm immediately without waiting for the first interval
+    playNotificationSound();
+    // Clears any previous alarm loop so two loops never overlap
+    if (alarmLoopId !== null) {
+        clearInterval(alarmLoopId);
+    }
+    // Repeats the 3-beep alarm every 1400 milliseconds (1.4 seconds) until stopped
+    alarmLoopId = setInterval(playNotificationSound, 1400);
+    // Updates the red banner text to show which event triggered the alarm
+    alarmBannerText.textContent = "ALARM RINGING: " + eventTitle + " (" + categoryName + ")";
+    // Displays the red alarm banner using flex layout
+    alarmBanner.style.display = "flex";
+}
+
+// ==============================================================================
+// FUNCTION: stopContinuousAlarm
+// WHAT IT DOES: Stops the repeating alarm sound and hides the red Stop Alarm banner
+// WHY IT IS NEEDED: Lets the student silence the alarm once they have seen it
+// ==============================================================================
+function stopContinuousAlarm() {
+    // Stops the repeating interval timer if one is active
+    if (alarmLoopId !== null) {
+        clearInterval(alarmLoopId);
+        alarmLoopId = null;
+    }
+    // Hides the red alarm banner from the screen
+    alarmBanner.style.display = "none";
+    // Shows a brief confirmation message
+    showToastMessage("Alarm stopped.");
 }
 
 // ==============================================================================
@@ -370,14 +419,13 @@ function renderCountdownList() {
             passedCount = passedCount + 1;
         }
 
-        // Audio Alert Check: Plays alarm once when an active item reaches zero
+        // Audio Alert Check: Starts continuous alarm once when an active item reaches zero
         if (info.differenceMs <= 0 && item.hasAlerted !== true) {
             // Plays alarm if it expired within the last 60 seconds while tab was open
             if (info.differenceMs > -60000) {
-                playNotificationSound();
-                showToastMessage("Time is UP for: " + item.title + " (" + item.category + ")");
+                startContinuousAlarm(item.title, item.category);
             }
-            // Marks item so alarm does not repeat every second
+            // Marks item so alarm does not re-trigger on future renders
             item.hasAlerted = true;
             stateChanged = true;
         }
@@ -760,6 +808,9 @@ testSoundBtn.addEventListener("click", function() {
 
 // Listens for Clear All button click
 clearAllBtn.addEventListener("click", handleClearAll);
+
+// Listens for Stop Alarm button click to silence continuous ringing
+stopAlarmBtn.addEventListener("click", stopContinuousAlarm);
 
 // Unlocks iPhone/Android Safari audio on the very first touch or click anywhere on the page
 document.addEventListener("touchstart", unlockAudioContext, { once: true });
