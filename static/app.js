@@ -172,105 +172,68 @@ function playNotificationSound() {
 }
 
 // ==============================================================================
-// FUNCTION: formatICSDate
-// WHAT IT DOES: Formats a JavaScript Date object into UTC iCalendar format (YYYYMMDDTHHMMSSZ)
-// WHY IT IS NEEDED: Phone Calendar apps require this exact timestamp format in .ics files
-// ==============================================================================
-function formatICSDate(dateObj) {
-    // Gets 4-digit UTC year
-    var year = dateObj.getUTCFullYear();
-    // Gets UTC month (0-11, so we add 1) and pads to 2 digits
-    var month = formatTwoDigits(dateObj.getUTCMonth() + 1);
-    // Gets UTC day of month and pads to 2 digits
-    var day = formatTwoDigits(dateObj.getUTCDate());
-    // Gets UTC hours and pads to 2 digits
-    var hours = formatTwoDigits(dateObj.getUTCHours());
-    // Gets UTC minutes and pads to 2 digits
-    var minutes = formatTwoDigits(dateObj.getUTCMinutes());
-    // Gets UTC seconds and pads to 2 digits
-    var seconds = formatTwoDigits(dateObj.getUTCSeconds());
-    // Combines all parts into standard iCalendar UTC string
-    return "" + year + month + day + "T" + hours + minutes + seconds + "Z";
-}
-
-// ==============================================================================
 // FUNCTION: downloadPhoneAlarmICS
-// WHAT IT DOES: Builds an .ics calendar file with built-in phone alarms (VALARM)
-// WHY IT IS NEEDED: Lets students add the event to their phone's native Calendar alarm
+// WHAT IT DOES: Sends event details to the Python Flask /download-alarm route
+// WHY IT IS NEEDED: Lets Python generate the .ics phone calendar alarm file
 // ==============================================================================
 function downloadPhoneAlarmICS(item) {
-    // Combines item date and time into a local Date object
-    var startDate = new Date(item.date + "T" + item.time + ":00");
-    // Sets default event duration to 1 hour (3,600,000 ms) after start time
-    var endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
-    // Gets current timestamp for DTSTAMP required by iCalendar specification
-    var nowDate = new Date();
+    // Builds a plain object with the event details and the user's local timezone offset
+    var payload = {
+        id: item.id,
+        category: item.category,
+        title: item.title,
+        venue: item.venue,
+        date: item.date,
+        time: item.time,
+        tzOffsetMinutes: new Date().getTimezoneOffset()
+    };
 
-    // Formats start, end, and creation timestamps for the .ics file
-    var dtStart = formatICSDate(startDate);
-    var dtEnd = formatICSDate(endDate);
-    var dtStamp = formatICSDate(nowDate);
+    // Sends a POST request to our Python Flask /download-alarm endpoint
+    fetch("/download-alarm", {
+        // Uses POST method to send JSON payload securely in the request body
+        method: "POST",
+        // Tells Flask the request body is formatted as JSON
+        headers: {
+            "Content-Type": "application/json"
+        },
+        // Converts our payload object into a JSON string
+        body: JSON.stringify(payload)
+    })
+    .then(function(response) {
+        // Checks if the Python server returned a successful HTTP status
+        if (!response.ok) {
+            throw new Error("Server error generating phone alarm");
+        }
+        // Reads the .ics calendar file returned by Python as a binary Blob
+        return response.blob();
+    })
+    .then(function(blob) {
+        // Creates a temporary local URL for the downloaded .ics Blob
+        var downloadUrl = URL.createObjectURL(blob);
+        // Creates a hidden anchor element to trigger the browser file download
+        var tempLink = document.createElement("a");
+        // Points the anchor to the generated .ics file URL
+        tempLink.href = downloadUrl;
+        // Sets a descriptive filename for the phone alarm file
+        tempLink.download = item.category.toLowerCase() + "-alarm-" + item.date + ".ics";
+        // Appends anchor briefly to the document body
+        document.body.appendChild(tempLink);
+        // Clicks the anchor programmatically to start the download
+        tempLink.click();
+        // Removes the temporary anchor from the page
+        document.body.removeChild(tempLink);
+        // Frees memory used by the temporary URL
+        URL.revokeObjectURL(downloadUrl);
 
-    // Sets venue text or default placeholder
-    var locationText = item.venue ? item.venue : "Not specified";
-    // Builds event summary title including category (e.g. "[Examination] CSC 201")
-    var summaryText = "[" + item.category + "] " + item.title;
-    // Builds description text for the phone calendar entry
-    var descriptionText = "Academic Countdown Tracker Reminder - Category: " + item.category;
-
-    // Constructs standard iCalendar (.ics) file lines with two VALARM triggers:
-    // 1) 30 minutes before (-PT30M) and 2) At the exact start/due time (PT0M)
-    var icsLines = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Academic Countdown Tracker//Student App//EN",
-        "BEGIN:VEVENT",
-        "UID:" + item.id + "@academictracker.local",
-        "DTSTAMP:" + dtStamp,
-        "DTSTART:" + dtStart,
-        "DTEND:" + dtEnd,
-        "SUMMARY:" + summaryText,
-        "DESCRIPTION:" + descriptionText,
-        "LOCATION:" + locationText,
-        "BEGIN:VALARM",
-        "TRIGGER:-PT30M",
-        "ACTION:DISPLAY",
-        "DESCRIPTION:Starting Soon (30 mins): " + summaryText,
-        "END:VALARM",
-        "BEGIN:VALARM",
-        "TRIGGER:PT0M",
-        "ACTION:DISPLAY",
-        "DESCRIPTION:Time is UP: " + summaryText,
-        "END:VALARM",
-        "END:VEVENT",
-        "END:VCALENDAR"
-    ];
-
-    // Joins all lines using standard CRLF line breaks required by .ics files
-    var icsContent = icsLines.join("\r\n");
-
-    // Creates a downloadable Blob object containing the calendar text
-    var blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
-    // Creates a temporary object URL pointing to the Blob in memory
-    var downloadUrl = URL.createObjectURL(blob);
-
-    // Creates a hidden anchor link element to trigger the file download
-    var tempLink = document.createElement("a");
-    // Points the link to our generated .ics file URL
-    tempLink.href = downloadUrl;
-    // Sets a clean filename for the downloaded reminder
-    tempLink.download = item.category.toLowerCase() + "-alarm-" + item.date + ".ics";
-    // Appends link briefly to document body
-    document.body.appendChild(tempLink);
-    // Programmatically clicks the link to start the download
-    tempLink.click();
-    // Removes the temporary link from the document
-    document.body.removeChild(tempLink);
-    // Frees memory used by the temporary URL
-    URL.revokeObjectURL(downloadUrl);
-
-    // Shows a friendly confirmation toast telling the student what to do next
-    showToastMessage("Phone alarm file downloaded! Open the .ics file to save the alert to your phone's Calendar.");
+        // Shows a friendly confirmation banner to the student
+        showToastMessage("Phone alarm file downloaded! Open the .ics file to save the alert to your phone's Calendar.");
+    })
+    .catch(function(error) {
+        // Logs any network or server error to the console
+        console.log("Phone alarm download error:", error);
+        // Notifies the student if something went wrong
+        showToastMessage("Could not generate phone alarm. Please try again.");
+    });
 }
 
 // ==============================================================================

@@ -1,0 +1,2 @@
+# Lists the Python packages required to run this Flask web application locally and on Vercel
+Flask==3.0.3

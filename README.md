@@ -42,27 +42,33 @@ A simple, beginner-friendly academic countdown web application built strictly wi
 
 ```text
 tracker/
-├── index.html       # HTML5 structure with semantic sections and line-by-line comments
-├── style.css        # Responsive CSS styling with color badges and line-by-line comments
-├── app.js           # Vanilla JavaScript logic, audio synthesizer, timers, filters
-└── README.md        # Project documentation and lecturer defense guide
+├── app.py               # Python Flask web server (serves pages & generates .ics phone alarms)
+├── requirements.txt     # Python package dependencies (Flask) for local & Vercel runs
+├── vercel.json          # Vercel deployment configuration for Python serverless hosting
+├── templates/
+│   └── index.html       # HTML5 structure with Flask url_for links & line-by-line comments
+├── static/
+│   ├── style.css        # Responsive CSS styling with color badges & line-by-line comments
+│   └── app.js           # Vanilla JS countdown timers, filters, localStorage, & audio chime
+├── tracker.py           # Optional Python Tkinter desktop edition
+└── README.md            # Project documentation and lecturer defense guide
 ```
 
 ---
 
 ## 🚀 How to Run the Project
 
-No build tools, bundlers, or package managers (npm/yarn) are required.
-
-### Option 1: Direct File Open
-1. Double-click `index.html` or right-click and choose **Open With -> Chrome / Firefox / Edge / Safari**.
-
-### Option 2: Using Python HTTP Server or Live Server
+### Option 1: Run Locally with Python (Flask)
 ```bash
-# If using Python:
-python -m http.server 8000
-# Then open http://localhost:8000 in your browser
+pip install -r requirements.txt
+python app.py
+# Then open http://127.0.0.1:5000 in your browser
 ```
+
+### Option 2: Deploy to Vercel
+1. Push this repository to GitHub.
+2. Import the repository in **Vercel** (`vercel.com`).
+3. Vercel automatically reads `vercel.json` and `requirements.txt` and deploys `app.py`.
 
 ---
 

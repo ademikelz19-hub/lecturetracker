@@ -10,8 +10,8 @@
     <!-- Makes the layout responsive and properly scaled on phones, tablets, and laptops -->
     <title>Academic Countdown Tracker</title>
     <!-- Sets the title shown in the browser tab -->
-    <link rel="stylesheet" href="style.css">
-    <!-- Links our external CSS file (style.css) to style every element on this page -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Uses Flask url_for to link our external CSS file inside the static folder -->
 </head>
 <!-- Body element holds all visible content displayed to the user -->
 <body>
@@ -232,13 +232,13 @@
 
     </main>
 
-    <!-- Footer acknowledging the tech stack and offline storage -->
+    <!-- Footer acknowledging the Python Flask backend and offline storage -->
     <footer class="app-footer">
         <!-- Footer text -->
-        <p>Academic Countdown Tracker &bull; Plain HTML, CSS &amp; Vanilla JavaScript &bull; Saved Locally on Your Device</p>
+        <p>Academic Countdown Tracker &bull; Built with Python (Flask), HTML, CSS &amp; JavaScript &bull; Saved Locally on Your Device</p>
     </footer>
 
-    <!-- Loads our vanilla JavaScript file after all HTML elements are in the DOM -->
-    <script src="app.js"></script>
+    <!-- Uses Flask url_for to load our JavaScript file from the static folder -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>
