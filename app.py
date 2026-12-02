@@ -32,19 +32,23 @@ def home():
     return render_template("index.html")
 
 # ==============================================================================
-# ROUTE: download_alarm (POST /download-alarm)
-# WHAT IT DOES: Receives event details from the browser and builds an .ics phone alarm file
-# WHY IT IS NEEDED: Uses Python on the server to generate a native phone calendar reminder
+# ROUTE: download_alarm (GET or POST /download-alarm)
+# WHAT IT DOES: Receives event details and returns an inline .ics calendar file
+# WHY IT IS NEEDED: Lets Python generate a calendar file that opens Apple/Google Calendar directly
 # ==============================================================================
-@app.route("/download-alarm", methods=["POST"])
+@app.route("/download-alarm", methods=["GET", "POST"])
 def download_alarm():
-    # Reads the JSON data sent by JavaScript from the request body
-    data = request.get_json()
-    # Returns a 400 Bad Request error if no JSON data was provided
+    # Reads data from JSON body for POST requests, or from URL query parameters for GET requests
+    if request.method == "POST":
+        data = request.get_json() or {}
+    else:
+        data = request.args
+
+    # Returns a 400 Bad Request error if no event data was provided
     if not data:
         return Response("Missing event data", status=400)
 
-    # Extracts each event field safely from the JSON dictionary with default fallbacks
+    # Extracts each event field safely with default fallbacks
     item_id = str(data.get("id", "1"))
     category = str(data.get("category", "Lecture"))
     title = str(data.get("title", "Academic Event"))
@@ -116,11 +120,11 @@ def download_alarm():
     # Creates a clean filename for the downloaded .ics file
     filename = category.lower() + "-alarm-" + date_str + ".ics"
 
-    # Returns the .ics text as a downloadable calendar file response
+    # Returns the .ics text inline so iPhone Safari opens Apple Calendar directly instead of saving to Files
     return Response(
         ics_content,
-        mimetype="text/calendar",
-        headers={"Content-Disposition": "attachment; filename=" + filename}
+        mimetype="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": "inline; filename=" + filename}
     )
 
 # Runs the Flask development server when this script is executed directly on a laptop

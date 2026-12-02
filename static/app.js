@@ -10,6 +10,9 @@ var academicItems = [];
 // Global Timer Variable: Holds the timeout ID for auto-hiding toast messages
 var toastTimeoutId = null;
 
+// Global Audio Context: Shared Web Audio API object unlocked on user tap (required for iPhone Safari)
+var sharedAudioContext = null;
+
 // DOM Element: Reference to the form used to add new academic events
 var trackerForm = document.getElementById("trackerForm");
 
@@ -109,20 +112,46 @@ function escapeHtml(text) {
 }
 
 // ==============================================================================
+// FUNCTION: unlockAudioContext
+// WHAT IT DOES: Creates and resumes the shared AudioContext during a user button tap
+// WHY IT IS NEEDED: iPhone Safari blocks audio unless unlocked inside a direct tap event
+// ==============================================================================
+function unlockAudioContext() {
+    try {
+        // Gets standard or webkit-prefixed AudioContext constructor
+        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) {
+            return;
+        }
+        // Creates the shared AudioContext once if it does not exist yet
+        if (sharedAudioContext === null) {
+            sharedAudioContext = new AudioContextClass();
+        }
+        // Resumes the audio context if the mobile browser paused it
+        if (sharedAudioContext.state === "suspended") {
+            sharedAudioContext.resume();
+        }
+    } catch (error) {
+        // Logs any audio unlock issue safely
+        console.log("Audio unlock error:", error);
+    }
+}
+
+// ==============================================================================
 // FUNCTION: playNotificationSound
 // WHAT IT DOES: Plays a two-tone bell chime using the browser's Web Audio API
 // WHY IT IS NEEDED: Alerts students audibly when an active countdown hits zero
 // ==============================================================================
 function playNotificationSound() {
     try {
-        // Gets the standard or webkit-prefixed AudioContext constructor
-        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        // Exits safely if the browser does not support Web Audio
-        if (!AudioContextClass) {
+        // Ensures the shared AudioContext is initialized and resumed
+        unlockAudioContext();
+        // Exits safely if Web Audio is unavailable
+        if (sharedAudioContext === null) {
             return;
         }
-        // Creates an audio context to generate sound waves
-        var audioContext = new AudioContextClass();
+        // Uses the shared unlocked AudioContext
+        var audioContext = sharedAudioContext;
 
         // First chime tone (A5 note at 880 Hz)
         var oscillator1 = audioContext.createOscillator();
@@ -173,67 +202,28 @@ function playNotificationSound() {
 
 // ==============================================================================
 // FUNCTION: downloadPhoneAlarmICS
-// WHAT IT DOES: Sends event details to the Python Flask /download-alarm route
-// WHY IT IS NEEDED: Lets Python generate the .ics phone calendar alarm file
+// WHAT IT DOES: Opens the Python Flask /download-alarm URL with event parameters
+// WHY IT IS NEEDED: Lets iPhone/Android open the .ics reminder directly in Calendar
 // ==============================================================================
 function downloadPhoneAlarmICS(item) {
-    // Builds a plain object with the event details and the user's local timezone offset
-    var payload = {
-        id: item.id,
-        category: item.category,
-        title: item.title,
-        venue: item.venue,
-        date: item.date,
-        time: item.time,
-        tzOffsetMinutes: new Date().getTimezoneOffset()
-    };
+    // Encodes each event field safely for a URL query string
+    var queryParams =
+        "id=" + encodeURIComponent(item.id) +
+        "&category=" + encodeURIComponent(item.category) +
+        "&title=" + encodeURIComponent(item.title) +
+        "&venue=" + encodeURIComponent(item.venue || "") +
+        "&date=" + encodeURIComponent(item.date) +
+        "&time=" + encodeURIComponent(item.time) +
+        "&tzOffsetMinutes=" + encodeURIComponent(new Date().getTimezoneOffset());
 
-    // Sends a POST request to our Python Flask /download-alarm endpoint
-    fetch("/download-alarm", {
-        // Uses POST method to send JSON payload securely in the request body
-        method: "POST",
-        // Tells Flask the request body is formatted as JSON
-        headers: {
-            "Content-Type": "application/json"
-        },
-        // Converts our payload object into a JSON string
-        body: JSON.stringify(payload)
-    })
-    .then(function(response) {
-        // Checks if the Python server returned a successful HTTP status
-        if (!response.ok) {
-            throw new Error("Server error generating phone alarm");
-        }
-        // Reads the .ics calendar file returned by Python as a binary Blob
-        return response.blob();
-    })
-    .then(function(blob) {
-        // Creates a temporary local URL for the downloaded .ics Blob
-        var downloadUrl = URL.createObjectURL(blob);
-        // Creates a hidden anchor element to trigger the browser file download
-        var tempLink = document.createElement("a");
-        // Points the anchor to the generated .ics file URL
-        tempLink.href = downloadUrl;
-        // Sets a descriptive filename for the phone alarm file
-        tempLink.download = item.category.toLowerCase() + "-alarm-" + item.date + ".ics";
-        // Appends anchor briefly to the document body
-        document.body.appendChild(tempLink);
-        // Clicks the anchor programmatically to start the download
-        tempLink.click();
-        // Removes the temporary anchor from the page
-        document.body.removeChild(tempLink);
-        // Frees memory used by the temporary URL
-        URL.revokeObjectURL(downloadUrl);
+    // Builds the full /download-alarm URL handled by Python Flask
+    var alarmUrl = "/download-alarm?" + queryParams;
 
-        // Shows a friendly confirmation banner to the student
-        showToastMessage("Phone alarm file downloaded! Open the .ics file to save the alert to your phone's Calendar.");
-    })
-    .catch(function(error) {
-        // Logs any network or server error to the console
-        console.log("Phone alarm download error:", error);
-        // Notifies the student if something went wrong
-        showToastMessage("Could not generate phone alarm. Please try again.");
-    });
+    // Navigates directly to the inline .ics endpoint so iOS Safari opens Apple Calendar immediately
+    window.location.href = alarmUrl;
+
+    // Shows a friendly confirmation banner to the student
+    showToastMessage("Opening phone calendar reminder... Tap 'Add' in your Calendar app to activate the alert!");
 }
 
 // ==============================================================================
@@ -639,6 +629,9 @@ function setDefaultDateToday() {
 function handleFormSubmit(event) {
     // Stops default browser page reload
     event.preventDefault();
+
+    // Unlocks mobile browser audio during this direct user tap so the chime can play later
+    unlockAudioContext();
 
     // Hides previous error message
     formErrorMessage.style.display = "none";
