@@ -88,7 +88,7 @@ def download_alarm():
     description_text = "Academic Countdown Tracker Reminder - Category: " + category
 
     # Builds the standard iCalendar (.ics) file lines with two VALARM phone triggers:
-    # 1) 30 minutes before (-PT30M) and 2) At the exact start/due time (PT0M)
+    # 1) 15 minutes before (-PT15M) and 2) At the exact start/due time (-PT0M)
     ics_lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -102,12 +102,12 @@ def download_alarm():
         "DESCRIPTION:" + description_text,
         "LOCATION:" + location_text,
         "BEGIN:VALARM",
-        "TRIGGER:-PT30M",
+        "TRIGGER:-PT15M",
         "ACTION:DISPLAY",
-        "DESCRIPTION:Starting Soon (30 mins): " + summary_text,
+        "DESCRIPTION:Starting Soon (15 mins): " + summary_text,
         "END:VALARM",
         "BEGIN:VALARM",
-        "TRIGGER:PT0M",
+        "TRIGGER:-PT0M",
         "ACTION:DISPLAY",
         "DESCRIPTION:Time is UP: " + summary_text,
         "END:VALARM",

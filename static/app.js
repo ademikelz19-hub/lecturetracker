@@ -113,8 +113,8 @@ function escapeHtml(text) {
 
 // ==============================================================================
 // FUNCTION: unlockAudioContext
-// WHAT IT DOES: Creates and resumes the shared AudioContext during a user button tap
-// WHY IT IS NEEDED: iPhone Safari blocks audio unless unlocked inside a direct tap event
+// WHAT IT DOES: Creates, resumes, and plays a silent buffer to unlock iPhone audio
+// WHY IT IS NEEDED: iOS Safari blocks timer audio unless a sound plays inside a user tap
 // ==============================================================================
 function unlockAudioContext() {
     try {
@@ -131,6 +131,16 @@ function unlockAudioContext() {
         if (sharedAudioContext.state === "suspended") {
             sharedAudioContext.resume();
         }
+        // Plays a tiny silent 1-sample audio buffer so iOS Safari truly unlocks audio
+        var silentBuffer = sharedAudioContext.createBuffer(1, 1, 22050);
+        // Creates an audio buffer source node
+        var silentSource = sharedAudioContext.createBufferSource();
+        // Attaches the silent buffer to the source
+        silentSource.buffer = silentBuffer;
+        // Connects to speakers
+        silentSource.connect(sharedAudioContext.destination);
+        // Starts silent playback immediately inside the user tap
+        silentSource.start(0);
     } catch (error) {
         // Logs any audio unlock issue safely
         console.log("Audio unlock error:", error);
@@ -360,14 +370,14 @@ function renderCountdownList() {
             passedCount = passedCount + 1;
         }
 
-        // Audio Alert Check: Plays chime once when an active item reaches zero
+        // Audio Alert Check: Plays alarm once when an active item reaches zero
         if (info.differenceMs <= 0 && item.hasAlerted !== true) {
-            // Only plays chime if it expired within the last 10 seconds while tab was open
-            if (info.differenceMs > -10000) {
+            // Plays alarm if it expired within the last 60 seconds while tab was open
+            if (info.differenceMs > -60000) {
                 playNotificationSound();
                 showToastMessage("Time is UP for: " + item.title + " (" + item.category + ")");
             }
-            // Marks item so chime does not repeat every second
+            // Marks item so alarm does not repeat every second
             item.hasAlerted = true;
             stateChanged = true;
         }
@@ -750,3 +760,7 @@ testSoundBtn.addEventListener("click", function() {
 
 // Listens for Clear All button click
 clearAllBtn.addEventListener("click", handleClearAll);
+
+// Unlocks iPhone/Android Safari audio on the very first touch or click anywhere on the page
+document.addEventListener("touchstart", unlockAudioContext, { once: true });
+document.addEventListener("click", unlockAudioContext, { once: true });
