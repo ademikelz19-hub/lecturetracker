@@ -139,8 +139,8 @@ function unlockAudioContext() {
 
 // ==============================================================================
 // FUNCTION: playNotificationSound
-// WHAT IT DOES: Plays a two-tone bell chime using the browser's Web Audio API
-// WHY IT IS NEEDED: Alerts students audibly when an active countdown hits zero
+// WHAT IT DOES: Plays a short 3-beep digital alarm sound using Web Audio API
+// WHY IT IS NEEDED: Gives a clear, unmistakable short alarm when countdown hits zero
 // ==============================================================================
 function playNotificationSound() {
     try {
@@ -152,48 +152,37 @@ function playNotificationSound() {
         }
         // Uses the shared unlocked AudioContext
         var audioContext = sharedAudioContext;
+        // Captures the exact starting audio clock time
+        var now = audioContext.currentTime;
 
-        // First chime tone (A5 note at 880 Hz)
-        var oscillator1 = audioContext.createOscillator();
-        // Volume controller for the first tone
-        var gainNode1 = audioContext.createGain();
-        // Sets smooth sine wave shape
-        oscillator1.type = "sine";
-        // Sets pitch to 880 Hz
-        oscillator1.frequency.setValueAtTime(880, audioContext.currentTime);
-        // Starts at gentle 20% volume
-        gainNode1.gain.setValueAtTime(0.2, audioContext.currentTime);
-        // Fades volume down smoothly over 0.4 seconds
-        gainNode1.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.4);
-        // Connects tone generator to volume controller
-        oscillator1.connect(gainNode1);
-        // Connects volume controller to device speakers
-        gainNode1.connect(audioContext.destination);
-        // Starts playing the first tone right now
-        oscillator1.start(audioContext.currentTime);
-        // Stops the first tone after 0.4 seconds
-        oscillator1.stop(audioContext.currentTime + 0.4);
+        // Loops 3 times to play a short, crisp "beep-beep-beep" alarm pattern
+        for (var i = 0; i < 3; i++) {
+            // Calculates start time for each beep (0.00s, 0.18s, 0.36s)
+            var beepStart = now + (i * 0.18);
+            // Each individual beep lasts 0.10 seconds
+            var beepEnd = beepStart + 0.10;
 
-        // Second chime tone (C#6 note at 1108.73 Hz) played slightly after the first
-        var oscillator2 = audioContext.createOscillator();
-        // Volume controller for the second tone
-        var gainNode2 = audioContext.createGain();
-        // Sets smooth sine wave shape
-        oscillator2.type = "sine";
-        // Sets pitch to 1108.73 Hz starting 0.15 seconds later
-        oscillator2.frequency.setValueAtTime(1108.73, audioContext.currentTime + 0.15);
-        // Sets volume to 25% for the second chime note
-        gainNode2.gain.setValueAtTime(0.25, audioContext.currentTime + 0.15);
-        // Fades volume down smoothly by 0.75 seconds
-        gainNode2.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.75);
-        // Connects second tone generator to its volume controller
-        oscillator2.connect(gainNode2);
-        // Connects second volume controller to device speakers
-        gainNode2.connect(audioContext.destination);
-        // Starts second tone 0.15 seconds after the first
-        oscillator2.start(audioContext.currentTime + 0.15);
-        // Stops second tone at 0.75 seconds
-        oscillator2.stop(audioContext.currentTime + 0.75);
+            // Creates an oscillator to generate the beep tone
+            var oscillator = audioContext.createOscillator();
+            // Creates a gain node to control beep volume
+            var gainNode = audioContext.createGain();
+            // Uses a crisp triangle wave that sounds like a real digital watch alarm
+            oscillator.type = "triangle";
+            // Sets pitch to 1000 Hz (clear alarm frequency)
+            oscillator.frequency.setValueAtTime(1000, beepStart);
+            // Sets comfortable 25% volume for the beep
+            gainNode.gain.setValueAtTime(0.25, beepStart);
+            // Quickly drops volume at the end of the beep to prevent speaker clicks
+            gainNode.gain.exponentialRampToValueAtTime(0.001, beepEnd);
+            // Connects oscillator to volume controller
+            oscillator.connect(gainNode);
+            // Connects volume controller to speakers
+            gainNode.connect(audioContext.destination);
+            // Schedules beep start
+            oscillator.start(beepStart);
+            // Schedules beep stop
+            oscillator.stop(beepEnd);
+        }
     } catch (error) {
         // Logs error to console without crashing the app if audio is blocked
         console.log("Audio notification error:", error);
